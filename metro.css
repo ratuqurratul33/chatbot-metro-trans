@@ -1,0 +1,140 @@
+[data-testid="stAppViewContainer"] {
+    background:
+        radial-gradient(ellipse at 88% 0%, #103966 0%, transparent 52%),
+        linear-gradient(150deg, #071426 30%, #0a203b 100%);
+}
+
+[data-testid="stHeader"],
+[data-testid="stBottom"],
+[data-testid="stBottomBlockContainer"] {
+    background: transparent;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 58rem;
+    padding-top: clamp(3.5rem, 8vh, 6rem);
+}
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(175deg, #102846, #08182c);
+    border-right: 1px solid #79caff36;
+}
+
+[data-testid="stSidebar"] .stButton button {
+    min-height: 2.75rem;
+    background: #9aceff0d;
+    border: 1px solid #9aceff38;
+    border-radius: .8rem;
+    transition: background .18s ease, border-color .18s ease;
+}
+
+[data-testid="stSidebar"] .stButton button:hover {
+    background: #59d8ff1a;
+    border-color: #59d8ff;
+    color: #e6f8ff;
+}
+
+.metro-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(5rem, 24%, 10.5rem);
+    align-items: center;
+    gap: 1rem;
+    padding: clamp(1.25rem, 5vw, 3rem);
+    border: 1px solid #85ceff61;
+    border-radius: 1.6rem;
+    background: linear-gradient(125deg, #9bd9ff24, #3f8efb16 65%, #59d8ff30);
+    backdrop-filter: blur(16px);
+    box-shadow: inset 0 1px 0 #c2e9ff24, 0 18px 50px #020b2060;
+}
+
+.metro-hero .metro-brand {
+    margin: 0;
+    color: #91e8ff;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .17em;
+    text-transform: uppercase;
+}
+
+.metro-hero h1 {
+    padding: .25rem 0 .4rem;
+    font-size: clamp(2.3rem, 7vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.06em;
+    color: #f2f9ff;
+}
+
+.metro-hero .metro-description {
+    margin: 0;
+    max-width: 30rem;
+    color: #c0d8ee;
+}
+
+.metro-line {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    isolation: isolate;
+}
+
+.metro-line::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #548eff, #86f1ff);
+    box-shadow: 0 0 16px #59d8ff80;
+}
+
+.metro-line span {
+    width: .75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #91e8ff;
+    background: #123154;
+}
+
+.metro-line span:nth-child(2) {
+    width: 1.1rem;
+    background: #91e8ff;
+    box-shadow: 0 0 18px #6bdeffb0;
+}
+
+[data-testid="stChatMessage"] {
+    padding: 1rem 1.2rem;
+    background: linear-gradient(125deg, #a0d4ff19, #6298e60c);
+    backdrop-filter: blur(14px);
+    border: 1px solid #85ceff35;
+    border-radius: 1.15rem;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    background: linear-gradient(125deg, #2957a740, #3484ec30);
+    border-color: #649fff52;
+}
+
+[data-testid="stChatInput"] {
+    background: #102743d9;
+    backdrop-filter: blur(16px);
+    border: 1px solid #85ceff61;
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px #020b2080;
+}
+
+[data-testid="stChatInput"]:focus-within {
+    border-color: #91e8ff;
+}
+
+@media (max-width: 480px) {
+    .metro-hero {
+        grid-template-columns: 1fr;
+    }
+
+    .metro-line {
+        width: 6rem;
+        margin-top: .25rem;
+    }
+}
