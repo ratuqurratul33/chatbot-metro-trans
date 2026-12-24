@@ -17,14 +17,14 @@ from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
-from metro_trip import find_trip
+from .metro_trip import find_trip
 
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BASE_DIR / ".env")          # membaca GEMINI_API_KEY dari file .env
 
-KB_DIR = BASE_DIR / "kb_mjt"
-FAQ_FILE = BASE_DIR / "faq metro trans resmi.txt"
-INDEX_DIR = BASE_DIR / "faiss_mjt_db"
+KB_DIR = BASE_DIR / "data" / "kb_mjt"
+FAQ_FILE = BASE_DIR / "data" / "faq_mjt_resmi.txt"
+INDEX_DIR = BASE_DIR / "data" / "faiss_mjt_db"
 EMBEDDING_MODEL = "models/gemini-embedding-001"
 CHAT_MODEL = os.getenv("GEMINI_MODEL", "models/gemini-3.5-flash-lite")
 TOP_K = 5            # jumlah potongan (chunk) konteks per pertanyaan

@@ -1,6 +1,6 @@
 """
 Tes cepat TANPA API (memakai embedding palsu), untuk memastikan kabel-kabel RAG benar.
-Jalankan:  python test_rag.py     (atau: pytest test_rag.py)
+Jalankan:  python -m tests.test_rag     (atau: pytest test_rag.py)
 Catatan: tes ini memeriksa struktur data, filter, dan prompt, BUKAN kualitas jawaban Gemini.
 """
 import tempfile
@@ -8,7 +8,7 @@ import tempfile
 from langchain_core.embeddings import DeterministicFakeEmbedding
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
-import rag
+from backend import rag
 
 
 def test_dokumen_dan_filter():

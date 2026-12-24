@@ -1,8 +1,8 @@
 """
 Uji Tanya MJT dengan 23 pertanyaan di kb_mjt/uji_pertanyaan.csv.
 
-  python evaluate.py          menjalankan chatbot pada semua pertanyaan uji -> hasil_uji.csv
-  python evaluate.py --skor   menghitung skor dari kolom 'benar' (isi 1 atau 0 secara manual)
+  python -m scripts.evaluate          menjalankan chatbot pada semua pertanyaan uji -> hasil_uji.csv
+  python -m scripts.evaluate --skor   menghitung skor dari kolom 'benar' (isi 1 atau 0 secara manual)
 
 Skor dipakai untuk indikator keberhasilan di Bagian 2C dokumen:
   indikator 1: pertanyaan informasi (harus_menolak = tidak), target >= 80%
@@ -14,7 +14,7 @@ import time
 
 from langchain_core.messages import SystemMessage
 
-import rag
+from backend import rag
 
 HASIL = "hasil_uji.csv"
 KOLOM = ["id", "kategori", "pertanyaan", "harus_menolak", "jawaban_acuan",
@@ -43,7 +43,7 @@ def jalankan():
                         "benar": "", "catatan": ""})
             time.sleep(5)                                       # jaga batas kuota API gratis
     print(f"\nSelesai. Buka {HASIL}, bandingkan jawaban_chatbot dengan jawaban_acuan, "
-          "lalu isi kolom 'benar' dengan 1 atau 0. Setelah itu jalankan: python evaluate.py --skor")
+          "lalu isi kolom 'benar' dengan 1 atau 0. Setelah itu jalankan: python -m scripts.evaluate --skor")
 
 
 def skor():

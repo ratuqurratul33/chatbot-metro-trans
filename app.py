@@ -11,9 +11,8 @@ from pathlib import Path
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from markdown_it import MarkdownIt
 
-import rag
-from metro_trip import find_trip
-from metro_trip import network
+from backend import rag
+from backend.metro_trip import find_trip, network
 
 ROOT = Path(__file__).resolve().parent
 MARKDOWN = MarkdownIt("commonmark", {"html": False})
@@ -25,7 +24,7 @@ def resources():
 
 
 def data_file(name):
-    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+    return json.loads((ROOT / "data" / "routes" / name).read_text(encoding="utf-8"))
 
 
 class App(BaseHTTPRequestHandler):
@@ -47,7 +46,7 @@ class App(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         code = parse_qs(url.query).get("code", ["ALL"])[0]
         if url.path == "/":
-            return self.respond((ROOT / "prototype_tanya_mjt.html").read_bytes())
+            return self.respond((ROOT / "frontend" / "index.html").read_bytes())
         if url.path == "/api/map":
             geometry = data_file("metro_routes.json")
             stops = data_file("metro_stops.json")
@@ -59,7 +58,7 @@ class App(BaseHTTPRequestHandler):
             ]
             if not routes:
                 return self.send_error(404)
-            template = (ROOT / "metro_map.html").read_text(encoding="utf-8")
+            template = (ROOT / "frontend" / "metro_map.html").read_text(encoding="utf-8")
             return self.respond(template.replace("__ROUTE_DATA__", json.dumps(routes).replace("<", "\\u003c")))
         if url.path == "/api/features":
             return self.json({
@@ -68,13 +67,13 @@ class App(BaseHTTPRequestHandler):
                     {"code": route, "direction": direction, "stops": [point[0] for point in points]}
                     for route, direction, points in network() if route.startswith("K")
                 ],
-                "images": [p.stem.upper() for p in (ROOT / "Foto Rute").iterdir()
+                "images": [p.stem.upper() for p in (ROOT / "assets" / "route-images").iterdir()
                            if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}],
             })
         if url.path in ("/api/image", "/api/offline") and re.fullmatch(r"K[1-6]|FD[12]", code):
             if url.path == "/api/image":
                 types = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
-                for path in (ROOT / "Foto Rute").iterdir():
+                for path in (ROOT / "assets" / "route-images").iterdir():
                     if path.is_file() and path.stem.upper() == code and path.suffix.lower() in types:
                         return self.respond(path.read_bytes(), types[path.suffix.lower()])
             else:

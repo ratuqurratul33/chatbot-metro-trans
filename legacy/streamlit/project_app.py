@@ -1,14 +1,14 @@
 """
 Tanya MJT - Asisten informasi Metro Jabar Trans Bandung Raya
 Dikembangkan dari kerangka dasar Multazam (Streamlit + LangChain + Gemini) dengan tambahan RAG.
-Cara jalankan : streamlit run project_app.py
+Cara jalankan : streamlit run legacy/streamlit/project_app.py
 """
 from pathlib import Path
 
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
-import rag
+from backend import rag
 from metro_tools import render_passenger_tools
 
 st.set_page_config(
@@ -78,7 +78,7 @@ def render_chat_history(show_suggestions):
 
 def reply_to(user_prompt):
     if not rag.INDEX_DIR.exists():
-        st.error("Indeks belum dibuat. Jalankan dulu di terminal:  python build_index.py")
+        st.error("Indeks belum dibuat. Jalankan dulu di terminal:  python -m scripts.build_index")
         return
     try:
         vector_db, client_gemini, system_prompt = load_resources()

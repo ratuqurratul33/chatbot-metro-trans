@@ -8,7 +8,7 @@ import glob
 import os
 import sys
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "kb_mjt"
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 os.makedirs(OUT, exist_ok=True)
 AKSES = "2026-12-03"
 

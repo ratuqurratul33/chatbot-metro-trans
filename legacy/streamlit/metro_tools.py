@@ -7,10 +7,10 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
-from rag import read_csv, read_official_faq
+from backend.rag import read_csv, read_official_faq
 
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 ROUTE_SOURCE = "https://transportforbandung.org/peta/metro-jabar-trans"
 SCHEME_NOTE = "Titik yang tercatat di basis pengetahuan. Daftar dan urutan halte bisa berbeda menurut arah dan sumber."
 SCHEME_STYLE = """
@@ -26,8 +26,8 @@ body { font: 1rem system-ui, sans-serif; color: #e4f4ff; background: #102743;
 
 
 def render_online_map(routes, code):
-    geometry = json.loads((BASE_DIR / "metro_routes.json").read_text(encoding="utf-8"))
-    stop_data = json.loads((BASE_DIR / "metro_stops.json").read_text(encoding="utf-8"))
+    geometry = json.loads((BASE_DIR / "data" / "routes" / "metro_routes.json").read_text(encoding="utf-8"))
+    stop_data = json.loads((BASE_DIR / "data" / "routes" / "metro_stops.json").read_text(encoding="utf-8"))
     visible_routes = [
         {"code": key, "label": f"{key} · {name}", "color": geometry[key]["color"],
          "lines": geometry[key]["lines"], **stop_data.get(key, {})}
@@ -56,7 +56,7 @@ def render_online_map(routes, code):
         if route["selectedStop"] is not None:
             selected_stop = stops[route["selectedStop"]]
 
-    template = (BASE_DIR / "metro_map.html").read_text(encoding="utf-8")
+    template = (BASE_DIR / "frontend" / "metro_map.html").read_text(encoding="utf-8")
     route_data = json.dumps(visible_routes, separators=(",", ":")).replace("<", "\\u003c")
     st.iframe(
         template.replace("__ROUTE_DATA__", route_data), height=372,
@@ -147,7 +147,7 @@ def render_passenger_tools(feature):
                 "Pilih jalur", list(routes), key="image_route",
                 format_func=lambda code: f"{code} · {routes[code]}",
             )
-            folder = BASE_DIR / "Foto Rute"
+            folder = BASE_DIR / "assets" / "route-images"
             images = sorted(
                 path for path in folder.glob("*")
                 if path.is_file() and path.stem.upper() == code
@@ -156,7 +156,7 @@ def render_passenger_tools(feature):
             if images:
                 st.image(str(images[0]), caption=f"{code} · {routes[code]}")
             else:
-                st.info(f"Gambar belum tersedia. Simpan {code}.png atau {code}.jpg di folder Foto Rute.")
+                st.info(f"Gambar belum tersedia. Simpan {code}.png atau {code}.jpg di folder assets/route-images.")
         else:
             st.write("Layanan pelanggan Metro Jabar Trans · 0821-2121-1800")
             st.link_button("Buka WhatsApp", "https://wa.me/6282121211800")

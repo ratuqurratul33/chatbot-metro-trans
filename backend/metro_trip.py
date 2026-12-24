@@ -7,7 +7,7 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import urlencode
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parents[1] / "data" / "routes"
 MAP_SOURCE = {
     "judul": "Peta Metro Jabar Trans",
     "penerbit": "Transport for Bandung / OpenStreetMap",

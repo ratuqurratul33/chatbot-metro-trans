@@ -1,9 +1,9 @@
 """
 Bangun indeks FAISS dari knowledge base MJT.
 Jalankan SEKALI (dan ulangi setiap isi knowledge base atau FAQ berubah):
-    python build_index.py
+    python -m scripts.build_index
 """
-import rag
+from backend import rag
 
 docs = rag.build_documents()
 print(f"{len(docs)} chunk siap diindeks")

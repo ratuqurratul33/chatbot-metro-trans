@@ -153,4 +153,4 @@ Jika desain ini diterapkan langsung ke aplikasi Streamlit yang ada:
 | Data daftar koridor & feeder | `kb_mjt/koridor.csv`, `kb_mjt/feeder.csv`, `metro_routes.json` |
 | Logika pencari rute cepat dari hub | `metro_trip.py` |
 
-Prototipe interaktif tersedia di [`prototype_tanya_mjt.html`](prototype_tanya_mjt.html). Buka langsung di browser untuk menguji tampilan desktop maupun mobile (ubah lebar jendela browser ke `<= 768px` untuk melihat *floating bottom toggle*).
+Antarmuka aktif tersedia di [frontend/index.html](../frontend/index.html). Jalankan `python app.py` dari root proyek untuk membuka UI yang terhubung ke chatbot dan data rute.
