@@ -1,0 +1,43 @@
+#root, .app-shell { display: contents; }
+[hidden] { display: none !important; }
+.route-detail { display: grid; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.feature-dialog {
+  inset: 0; margin: auto; width: fit-content; max-width: calc(100vw - 2rem);
+  max-height: 94dvh; padding: 0; border: 0; border-radius: 26px;
+  background: transparent; color: var(--ink);
+}
+.feature-dialog::backdrop { background: rgb(13 27 52 / 52%); backdrop-filter: blur(6px); }
+.feature-dialog > .info-sheet { width: min(638px, calc(100vw - 2rem)); }
+.feature-dialog > .map-modal { width: min(840px, calc(100vw - 2rem)); }
+.offline-notice { padding: .6rem .8rem; font-size: .82rem; color: var(--ink-secondary); }
+.composer-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .65rem; }
+.composer-tools .model-picker { margin-block: 0; }
+.model-menu-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.model-menu-close { width: 1.75rem; height: 1.75rem; border: 1px solid var(--border-soft); border-radius: .5rem; background: var(--surface); color: var(--ink); cursor: pointer; font-size: 1rem; }
+.faq-answer { max-width: 65ch; padding-top: .65rem; border-top: 1px solid var(--border-soft); line-height: 1.7; overflow-wrap: anywhere; }
+.faq-answer > * + * { margin-top: .8rem; }
+.faq-answer :is(ul, ol) { padding-inline-start: 1.25rem; }
+.faq-answer li + li { margin-top: .35rem; }
+.topbar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.chat-scroll { min-width: 0; }
+.chat-messages { scrollbar-width: thin; }
+.msg-bubble { min-width: 0; overflow-wrap: anywhere; }
+.msg-bubble pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 768px) {
+  .topbar {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "tools brand" "modes modes";
+    gap: .45rem;
+    padding: .5rem .75rem .55rem;
+  }
+  .topbar .app-tools { grid-area: tools; }
+  .topbar .brand { grid-area: brand; }
+  .topbar .mode-switch { grid-area: modes; display: flex; width: min(100%, 24rem); }
+  .topbar .mode-btn { flex: 1 1 0; justify-content: center; padding: .45rem .5rem; }
+  main { padding-inline: .75rem; padding-bottom: 1rem; }
+  .app-credits { padding-bottom: max(.65rem, env(safe-area-inset-bottom)); }
+  .model-menu { width: min(310px, calc(100vw - 3.5rem)); }
+  .feature-dialog { max-width: 100vw; width: 100%; margin: auto 0 0; border-radius: 26px 26px 0 0; }
+  .feature-dialog > :is(.info-sheet, .map-modal) { width: 100%; }
+}

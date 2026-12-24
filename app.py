@@ -1,6 +1,8 @@
-"""Serve the Tanya MJT prototype and its local data and chat endpoints."""
+"""Serve Tanya MJT and its data and chat endpoints."""
 import argparse
 import json
+import mimetypes
+import os
 import re
 from functools import cache
 from html import escape
@@ -16,6 +18,7 @@ from backend.metro_trip import find_trip, network
 from backend.quota import quota_error, quota_status
 
 ROOT = Path(__file__).resolve().parent
+FRONTEND = ROOT / "frontend" / "dist"
 MARKDOWN = MarkdownIt("commonmark", {"html": False})
 
 
@@ -28,7 +31,22 @@ def data_file(name):
     return json.loads((ROOT / "data" / "routes" / name).read_text(encoding="utf-8"))
 
 
+def render_faq_answer(answer):
+    answer = re.sub(
+        r"(?<=[.!?]) (?=(?:Layanan MJT|Sejak tanggal|Selain itu|Metro Jabar Trans juga|Informasi ETA|Aplikasi ini)\b)",
+        "\n\n", answer,
+    )
+    answer = re.sub(r"(?m)^(- .+)\n(?=[A-Z])", r"\1\n\n", answer)
+    return MARKDOWN.render(answer)
+
+
 class App(BaseHTTPRequestHandler):
+    def handle(self):
+        try:
+            super().handle()
+        except ConnectionError:
+            return
+
     def respond(self, value, kind="text/html; charset=utf-8", status=200, filename=None):
         data = value.encode("utf-8") if isinstance(value, str) else value
         self.send_response(status)
@@ -47,7 +65,11 @@ class App(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         code = parse_qs(url.query).get("code", ["ALL"])[0]
         if url.path == "/":
-            return self.respond((ROOT / "frontend" / "index.html").read_bytes())
+            index = FRONTEND / "index.html"
+            if not index.is_file():
+                return self.respond("Build frontend terlebih dahulu dengan npm --prefix frontend run build.",
+                                    "text/plain; charset=utf-8", 503)
+            return self.respond(index.read_bytes())
         if url.path == "/api/quota":
             return self.json({
                 **quota_status(), "models": rag.model_options(), "defaultProvider": rag.default_provider(),
@@ -67,7 +89,7 @@ class App(BaseHTTPRequestHandler):
             return self.respond(template.replace("__ROUTE_DATA__", json.dumps(routes).replace("<", "\\u003c")))
         if url.path == "/api/features":
             return self.json({
-                "faq": [{"question": q, "answer": MARKDOWN.render(a)} for _, q, a in rag.read_official_faq()],
+                "faq": [{"question": q, "answer": render_faq_answer(a)} for _, q, a in rag.read_official_faq()],
                 "offline": [
                     {"code": route, "direction": direction, "stops": [point[0] for point in points]}
                     for route, direction, points in network() if route.startswith("K")
@@ -94,6 +116,14 @@ class App(BaseHTTPRequestHandler):
                         f'<title>Halte {code}</title><h1>Urutan halte {code}</h1>{"".join(sections)}</html>',
                         filename=f"mjt-{code.lower()}.html",
                     )
+        if not url.path.startswith("/api/"):
+            path = (FRONTEND / url.path.lstrip("/")).resolve()
+            if path.is_relative_to(FRONTEND) and path.is_file():
+                kind = {
+                    ".js": "text/javascript",
+                    ".webmanifest": "application/manifest+json",
+                }.get(path.suffix) or mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+                return self.respond(path.read_bytes(), kind)
         self.send_error(404)
 
     def do_POST(self):
@@ -137,10 +167,11 @@ class App(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=8501)
-    port = parser.parse_args().port
-    print(f"Tanya MJT siap di http://127.0.0.1:{port}", flush=True)
-    with ThreadingHTTPServer(("127.0.0.1", port), App) as server:
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=int(os.getenv("PORT", "8501")))
+    args = parser.parse_args()
+    with ThreadingHTTPServer((args.host, args.port), App) as server:
+        print(f"Tanya MJT siap di http://{args.host}:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

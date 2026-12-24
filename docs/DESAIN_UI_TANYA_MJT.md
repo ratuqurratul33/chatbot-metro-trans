@@ -153,4 +153,17 @@ Jika desain ini diterapkan langsung ke aplikasi Streamlit yang ada:
 | Data daftar koridor & feeder | `kb_mjt/koridor.csv`, `kb_mjt/feeder.csv`, `metro_routes.json` |
 | Logika pencari rute cepat dari hub | `metro_trip.py` |
 
-Antarmuka aktif tersedia di [frontend/index.html](../frontend/index.html). Jalankan `python app.py` dari root proyek untuk membuka UI yang terhubung ke chatbot dan data rute.
+## Menjalankan UI React dan PWA
+
+Dari root proyek, instal dependensi Python dan frontend, buat build Vite, lalu jalankan server aplikasi.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+.\.venv\Scripts\python.exe app.py
+```
+
+Untuk mengembangkan UI dengan pemuatan ulang otomatis, jalankan `npm --prefix frontend run dev` saat backend berjalan di port 8501. Uji fitur instalasi dan offline memakai build produksi. Browser memerlukan HTTPS saat deploy atau localhost saat pengujian.
+
+PWA menyimpan antarmuka. FAQ, urutan halte, gambar, dan unduhan HTML dapat dibuka offline setelah responsnya tersimpan. Chat AI dan peta jalan memakai koneksi internet. Browser dapat menghapus cache jika ruang penyimpanan dibutuhkan.
