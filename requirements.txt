@@ -5,3 +5,4 @@ langchain-google-genai>=4.5
 faiss-cpu>=1.16
 python-dotenv>=1.2
 markdown-it-py>=4.0,<5
+langchain-groq>=1.1,<2

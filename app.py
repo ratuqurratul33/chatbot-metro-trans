@@ -13,14 +13,15 @@ from markdown_it import MarkdownIt
 
 from backend import rag
 from backend.metro_trip import find_trip, network
+from backend.quota import quota_error, quota_status
 
 ROOT = Path(__file__).resolve().parent
 MARKDOWN = MarkdownIt("commonmark", {"html": False})
 
 
 @cache
-def resources():
-    return rag.get_llm(), rag.load_index(rag.get_embeddings())
+def resources(provider):
+    return rag.get_llm(provider), rag.load_index(rag.get_embeddings())
 
 
 def data_file(name):
@@ -47,6 +48,10 @@ class App(BaseHTTPRequestHandler):
         code = parse_qs(url.query).get("code", ["ALL"])[0]
         if url.path == "/":
             return self.respond((ROOT / "frontend" / "index.html").read_bytes())
+        if url.path == "/api/quota":
+            return self.json({
+                **quota_status(), "models": rag.model_options(), "defaultProvider": rag.default_provider(),
+            })
         if url.path == "/api/map":
             geometry = data_file("metro_routes.json")
             stops = data_file("metro_stops.json")
@@ -101,6 +106,9 @@ class App(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             question = data["question"].strip()
             history = data.get("history", [])[-6:]
+            provider = data.get("provider") or rag.default_provider()
+            if provider not in ("gemini", "groq"):
+                raise ValueError
             if not 0 < len(question) <= 500 or not all(
                 row["role"] in ("user", "bot") and isinstance(row["text"], str) for row in history
             ):
@@ -114,12 +122,17 @@ class App(BaseHTTPRequestHandler):
                 answer, sources = (direct, []) if direct else trip
             else:
                 messages = [SystemMessage(rag.build_system_prompt())]
-                messages.extend((HumanMessage if row["role"] == "user" else AIMessage)(row["text"][:12000])
+                messages.extend((HumanMessage if row["role"] == "user" else AIMessage)(row["text"][:1500])
                                 for row in history)
-                answer, sources = rag.ask(*resources(), messages, question)
+                if not rag.model_options()[provider]["available"]:
+                    return self.json({"error": "API key model ini belum tersedia di server."}, 503)
+                answer, sources = rag.ask(*resources(provider), messages, question)
             return self.json({"text": answer, "html": MARKDOWN.render(answer), "sources": sources})
-        except Exception:
-            return self.json({"error": "Chat belum bisa menjawab. Periksa konfigurasi Gemini dan indeks FAISS."}, 503)
+        except Exception as error:
+            limit = quota_error(error)
+            if limit:
+                return self.json({"error": f"{limit} Peta, FAQ, dan rute dari data halte tetap tersedia."}, 429)
+            return self.json({"error": "Chat belum bisa menjawab. Periksa konfigurasi penyedia model dan indeks FAISS."}, 503)
 
 
 if __name__ == "__main__":
