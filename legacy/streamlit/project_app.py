@@ -19,8 +19,7 @@ st.set_page_config(
 st.html(Path(__file__).with_name("metro.css"))
 
 
-# Streamlit menjalankan ulang seluruh skrip di setiap interaksi.
-# cache_resource membuat indeks FAISS dan klien Gemini dimuat SEKALI saja.
+# Gunakan kembali indeks FAISS dan klien Gemini saat rerun.
 @st.cache_resource(show_spinner="Memuat basis pengetahuan MJT...")
 def load_resources():
     vector_db = rag.load_index(rag.get_embeddings())
@@ -86,16 +85,14 @@ def reply_to(user_prompt):
         st.error(f"Gagal memuat aplikasi. Cek GEMINI_API_KEY di file .env. Detail: {err}")
         return
 
-    # Buat chat history kalau belum ada (riwayat BERSIH: tanpa konteks RAG)
     if "chat_history" not in st.session_state:
         st.session_state["chat_history"] = [SystemMessage(content=system_prompt)]
-        st.session_state["sumber_log"] = {}     # {indeks pesan AI: daftar sumber}
+        st.session_state["sumber_log"] = {}
 
     with st.container(key="metro_reply"):
         with st.chat_message(name="user"):
             st.markdown(body=user_prompt)
 
-        # retrieval + invoke response LLM, lalu tampilkan response AI
         try:
             with st.chat_message("assistant", avatar=":material/directions_bus:"):
                 with st.spinner("Sedang mencari info perjalanan…"):
@@ -108,7 +105,6 @@ def reply_to(user_prompt):
                      f"Coba lagi sebentar lagi. Detail: {err}")
             return
 
-        # simpan ke riwayat hanya setelah berhasil
         st.session_state["chat_history"].append(HumanMessage(user_prompt))
         st.session_state["chat_history"].append(AIMessage(content=jawaban))
         st.session_state["sumber_log"][len(st.session_state["chat_history"]) - 1] = sumber
