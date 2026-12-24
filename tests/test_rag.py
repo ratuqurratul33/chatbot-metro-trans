@@ -15,18 +15,13 @@ def test_dokumen_dan_filter():
     docs = rag.build_documents()
     assert 80 <= len(docs) <= 100, len(docs)
     teks = " ".join(d.page_content for d in docs)
-    # data usang tidak boleh ikut diindeks
     assert "Rp5000" not in teks and "transfer 90 menit lama" not in teks
     assert all(d.metadata["status_verifikasi"] != "usang" for d in docs)
-    # kolom yang tidak seragam sudah dinormalkan
     assert all(d.metadata["status_aktif"] in ("ya", "tidak", "rencana") for d in docs)
-    # halte digabung per koridor, rencana digabung jadi satu chunk
     assert sum(d.metadata["file"] == "halte_kunci.csv" for d in docs) == 7
     rencana = [d for d in docs if d.metadata["file"] == "rencana_ekspansi.csv"]
     assert len(rencana) == 1 and rencana[0].page_content.startswith("RENCANA (BELUM BEROPERASI)")
-    # semua baris punya sumber, kecuali baris yang memang mencatat "data belum tersedia" (F04)
     assert all(d.metadata["id_sumber"] or d.metadata["status_verifikasi"] == "belum_tersedia" for d in docs)
-    # kode internal sumber (S08, S09, ...) tidak boleh bocor ke teks yang dibaca LLM
     import re
     assert not any(re.search(r"\bS\d{2}\b", d.page_content + d.metadata["catatan"]) for d in docs)
 
@@ -53,10 +48,10 @@ def test_susun_pesan():
         history += [HumanMessage(f"tanya {i}"), AIMessage(f"jawab {i}")]
     msgs = rag.build_messages(history, "tarif?", "KONTEKS-X")
     assert isinstance(msgs[0], SystemMessage) and msgs[0].content == "SISTEM"
-    assert isinstance(msgs[1], HumanMessage)                      # giliran pertama selalu user
+    assert isinstance(msgs[1], HumanMessage)
     assert len(msgs) <= rag.MAX_HISTORY + 2
     assert "KONTEKS-X" in msgs[-1].content and "tarif?" in msgs[-1].content
-    assert all("KONTEKS-X" not in m.content for m in history)     # riwayat tidak tercemar konteks
+    assert all("KONTEKS-X" not in m.content for m in history)
 
 
 def test_query_lanjutan():
@@ -68,7 +63,7 @@ def test_query_lanjutan():
 def test_system_prompt():
     p = rag.build_system_prompt()
     assert "{penolakan}" not in p and "MitraDarat" in p and "RENCANA" in p
-    assert p.count("- Jika ditanya seperti") == 8                  # 8 baris di_luar_cakupan.csv
+    assert p.count("- Jika ditanya seperti") == 8
 
 
 def test_alur_end_to_end_dengan_llm_palsu():
@@ -84,7 +79,6 @@ def test_alur_end_to_end_dengan_llm_palsu():
         jawaban, sumber = rag.ask(llm, db2, [SystemMessage("S")], "Berapa tarif MJT umum?")
         assert jawaban == "jawaban uji" and len(sumber) >= 1
         assert "KONTEKS:" in llm.pesan[-1].content and "status:" in llm.pesan[-1].content
-        # pertanyaan data langsung tidak boleh memanggil LLM
         llm2 = LLMPalsu()
         j2, s2 = rag.ask(llm2, db2, [SystemMessage("S")], "Bus koridor 1 sekarang di mana?")
         assert not hasattr(llm2, "pesan") and s2 == [] and "MitraDarat" in j2
