@@ -48,7 +48,6 @@
       overflow-x: hidden;
     }
 
-    /* Ambient frosted orbs so glass cards visibly refract color */
     body::before,
     body::after {
       content: "";
@@ -83,7 +82,6 @@
       cursor: pointer;
     }
 
-    /* ==================== CUTE GLASSMORPHIC BUS MARK (REUSABLE) ==================== */
     .mini-bus-logo {
       position: relative;
       width: 38px;
@@ -168,7 +166,7 @@
       box-shadow: 0 0 6px #7dd3fc;
     }
 
-    /* ==================== HEADER (DESKTOP) ==================== */
+    /* Navigasi desktop */
     .topbar {
       position: sticky;
       top: 0;
@@ -187,7 +185,6 @@
 
     .topbar-spacer { width: 1px; }
 
-    /* Center: Futuristic glass squircle toggle switch (distinct from INVOA) */
     .mode-switch {
       display: inline-flex;
       align-items: center;
@@ -230,7 +227,6 @@
 
     .mode-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-    /* Right: Brand + Cute Glassmorphic Bus Logo (kanan atas) */
     .brand {
       display: inline-flex;
       align-items: center;
@@ -243,7 +239,6 @@
       letter-spacing: -0.03em;
     }
 
-    /* ==================== MAIN ==================== */
     main {
       flex: 1;
       width: 100%;
@@ -268,7 +263,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ==================== VIEW 1: CHAT MJT ==================== */
+    /* Tampilan chat */
     .chat-hero {
       flex: 1;
       display: flex;
@@ -280,7 +275,6 @@
       gap: 10px;
     }
 
-    /* Big Futuristic Blurred Boxy Bus AI Logo */
     .ai-bus-stage {
       position: relative;
       width: 132px;
@@ -456,7 +450,6 @@
       line-height: 1.5;
     }
 
-    /* Chat messages */
     .chat-messages {
       display: none;
       flex: 1;
@@ -552,7 +545,6 @@
 
     .inline-map-btn:hover { background: #bae6fd; }
 
-    /* Composer (only "Buka Peta Online" tag kept!) */
     .composer-wrap {
       width: 100%;
       max-width: 680px;
@@ -642,7 +634,6 @@
     }
     .tool-pill svg { width: 13px; height: 13px; }
 
-    /* 3 Compact Boxes Below AI Input */
     .quick-trio {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -698,7 +689,7 @@
       margin-top: 12px;
     }
 
-    /* ==================== VIEW 2: FITUR MJT ==================== */
+    /* Tampilan fitur */
     .hub-wrap {
       max-width: 720px;
       width: 100%;
@@ -708,7 +699,6 @@
       gap: 20px;
     }
 
-    /* Dark-navy Hero Map Pop-up Card */
     .map-hero {
       position: relative;
       overflow: hidden;
@@ -791,7 +781,6 @@
       flex-shrink: 0;
     }
 
-    /* ONLY 3 Compact Centered Feature Cards in Fitur MJT */
     .bento-trio {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -846,7 +835,6 @@
       display: none;
     }
 
-    /* Compact hover tooltip (desktop) */
     .bento-card[data-tip]::after {
       content: attr(data-tip);
       position: absolute;
@@ -872,7 +860,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Route list */
     .section-head {
       display: flex;
       align-items: center;
@@ -984,10 +971,9 @@
 
     .route-pin-btn:hover { background: #dbeafe; }
 
-    /* ==================== MOBILE FLOATING DOCK ==================== */
     .mobile-dock { display: none; }
 
-    /* ==================== POP-UP: PETA ONLINE ==================== */
+    /* Dialog peta */
     .overlay {
       position: fixed;
       inset: 0;
@@ -1156,7 +1142,6 @@
       font-weight: 700;
     }
 
-    /* Info Sheet Modal */
     .info-sheet {
       width: 100%;
       max-width: 440px;
@@ -1187,7 +1172,7 @@
       font-weight: 600;
     }
 
-    /* ==================== MOBILE ==================== */
+    /* Tampilan seluler */
     @media (max-width: 768px) {
       .topbar {
         height: 64px;
@@ -1274,6 +1259,13 @@
     .app-tools { display: flex; gap: 6px; align-items: center; }
     .app-tools button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border-soft); border-radius: 999px; padding: .45rem .65rem; cursor: pointer; white-space: nowrap; }
     #newChat { display: inline-flex; align-items: center; gap: .4rem; }
+    .model-picker { position: relative; width: fit-content; margin-block: .35rem; font-size: .75rem; }
+    .model-picker summary { cursor: pointer; padding: .35rem .65rem; border: 1px solid var(--border-soft); border-radius: 999px; color: var(--ink); }
+    .model-menu { position: absolute; z-index: 20; bottom: calc(100% + .45rem); left: 0; width: min(310px, 76vw); padding: .7rem; border: 1px solid var(--border-soft); border-radius: 14px; background: var(--bg-base); box-shadow: var(--shadow-float); }
+    .model-option { display: flex; align-items: flex-start; gap: .55rem; padding: .45rem; border-radius: .55rem; }
+    .model-option:hover { background: color-mix(in srgb, var(--azure) 9%, transparent); }
+    .model-option small, .model-menu p { display: block; color: var(--ink-secondary); font-size: .7rem; }
+    .model-menu p { margin-top: .45rem; }
     #newChat svg { width: 20px; height: 20px; color: var(--azure); flex: none; }
     .app-credits { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.2rem; padding: 1rem 1rem 6rem; color: var(--ink-secondary); font-size: .8rem; }
     .app-credits a, .msg-bubble a, #infoBody a { color: var(--azure); }
@@ -1356,7 +1348,6 @@
   </style>
 </head>
 <body>
-  <!-- DESKTOP HEADER -->
   <header class="topbar">
     <div class="app-tools">
       <button type="button" id="newChat" aria-label="Percakapan baru" title="Percakapan baru">
@@ -1369,7 +1360,6 @@
       <button type="button" id="themeToggle" aria-label="Mode gelap" title="Mode gelap">☾</button>
     </div>
 
-    <!-- Center: Futuristic Glass Squircle Switch -->
     <nav class="mode-switch" role="tablist" aria-label="Pilih mode">
       <button class="mode-btn active" role="tab" aria-selected="true" data-mode="chat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1388,7 +1378,6 @@
       </button>
     </nav>
 
-    <!-- Right: Brand + Cute Glassmorphic Bus Logo -->
     <a class="brand" href="#" aria-label="Tanya MJT">
       <span>Tanya MJT</span>
       <span class="mini-bus-logo" aria-hidden="true">
@@ -1403,11 +1392,9 @@
   </header>
 
   <main>
-    <!-- ==================== MODE 1: CHAT MJT ==================== -->
     <section class="view active" id="view-chat" aria-label="Chat MJT">
       <div class="chat-scroll">
       <div class="chat-hero" id="chatWelcome">
-        <!-- Big Futuristic Blurred Boxy Bus AI Logo -->
         <div class="ai-bus-stage" aria-hidden="true">
           <div class="ai-bus-aura"></div>
           <div class="bus-mirror left"></div>
@@ -1468,7 +1455,6 @@
       <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
       </div>
 
-      <!-- Composer + ONLY Buka Peta Online tag + 3 Compact Cards Below -->
       <div class="composer-wrap">
         <form class="composer-box" id="chatForm">
           <div class="composer-row">
@@ -1485,6 +1471,14 @@
               </svg>
             </button>
           </div>
+          <details class="model-picker" id="modelPicker">
+            <summary id="activeModel">Model AI</summary>
+            <div class="model-menu">
+              <strong>Pilih model AI</strong>
+              <div id="modelOptions"></div>
+              <p>Kuota direset pukul 00.00 WIB. Pencarian RAG juga memakai kuota Gemini untuk embedding.</p>
+            </div>
+          </details>
           <div class="composer-tools">
             <button type="button" class="tool-pill map-pill" data-open-map="ALL">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1495,15 +1489,12 @@
           </div>
         </form>
 
-        <!-- 3 Compact Boxes Below Input -->
         <p class="footnote">Peta Online tersedia di Chat dan Fitur MJT.</p>
       </div>
     </section>
 
-    <!-- ==================== MODE 2: FITUR MJT ==================== -->
     <section class="view" id="view-fitur" aria-label="Fitur MJT">
       <div class="hub-wrap">
-        <!-- Dark-navy Hero Map Pop-up Card -->
         <button class="map-hero" data-open-map="ALL">
           <svg class="map-hero-bg" viewBox="0 0 360 180" fill="none" aria-hidden="true">
             <path d="M10 150 C80 120, 120 40, 210 55 S300 130, 350 90" stroke="#00A64F" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
@@ -1528,7 +1519,6 @@
           </span>
         </button>
 
-        <!-- ONLY 3 Compact Centered Feature Cards -->
         <div class="bento-trio">
           <button class="bento-card" data-feature="offline" data-tip="Skema halte K1–K6 tanpa internet">
             <span class="bento-icon" style="background:#e0e7ff;color:#4338ca">
@@ -1564,7 +1554,6 @@
           </button>
         </div>
 
-        <!-- Routes Directory (Jam operasional + nama koridor & feeder) -->
         <div>
           <div class="section-head">
             <h3>Koridor &amp; Feeder</h3>
@@ -1584,7 +1573,6 @@
     <span>Dibuat oleh <a href="https://github.com/ratuquratul33">ratuquratul33</a> dan <a href="https://github.com/yuliaaln">yuliaaln</a></span>
   </footer>
 
-  <!-- MOBILE FLOATING DOCK -->
   <div class="mobile-dock">
     <nav class="mode-switch" role="tablist" aria-label="Pilih mode mobile">
       <button class="mode-btn active" role="tab" aria-selected="true" data-mode="chat">
@@ -1612,7 +1600,6 @@
     </button>
   </div>
 
-  <!-- POP-UP: PETA ONLINE INTERAKTIF -->
   <div class="overlay" id="mapOverlay" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
     <div class="map-modal">
       <div class="map-modal-head">
@@ -1648,7 +1635,6 @@
     </div>
   </div>
 
-  <!-- POP-UP: INFO -->
   <div class="overlay" id="infoOverlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
     <div class="info-sheet">
       <div class="info-sheet-head">
@@ -1693,12 +1679,10 @@
       }
     };
 
-    // Greeting
     const h = new Date().getHours();
     document.getElementById("greetingText").textContent =
       h < 11 ? "Selamat pagi!" : h < 15 ? "Selamat siang!" : h < 18 ? "Selamat sore!" : "Selamat malam!";
 
-    // Mode toggle sync
     const modeBtns = document.querySelectorAll(".mode-btn");
     const views = { chat: document.getElementById("view-chat"), fitur: document.getElementById("view-fitur") };
 
@@ -1713,7 +1697,6 @@
     }
     modeBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
-    // Chat logic
     const chatWelcome = document.getElementById("chatWelcome");
     const quickTrio = document.getElementById("quickTrio");
     const chatMessages = document.getElementById("chatMessages");
@@ -1787,6 +1770,52 @@
       setTheme(dark);
       localStorage.setItem("mjt-theme", dark ? "dark" : "light");
     });
+    const modelPicker = document.getElementById("modelPicker");
+    let selectedProvider = localStorage.getItem("mjt-provider");
+    async function refreshQuota() {
+      const label = document.getElementById("activeModel");
+      const options = document.getElementById("modelOptions");
+      try {
+        const response = await fetch("/api/quota", { cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const { limit, remaining, models, defaultProvider } = await response.json();
+        if (!models[selectedProvider]?.available) selectedProvider = defaultProvider;
+        const showActive = () => {
+          const active = models[selectedProvider];
+          label.textContent = active ? `${active.label} · ${remaining[active.label]}/${limit}` : "Model AI";
+        };
+        showActive();
+        options.replaceChildren();
+        for (const [provider, model] of Object.entries(models)) {
+          const option = document.createElement("label");
+          option.className = "model-option";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "ai-provider";
+          radio.checked = provider === selectedProvider;
+          radio.disabled = !model.available;
+          const detail = document.createElement("span");
+          detail.textContent = `${model.label} · ${remaining[model.label]}/${limit}`;
+          const note = document.createElement("small");
+          note.textContent = model.available ? model.model : "Belum dikonfigurasi";
+          detail.append(note);
+          option.append(radio, detail);
+          options.append(option);
+          radio.addEventListener("change", () => {
+            selectedProvider = provider;
+            localStorage.setItem("mjt-provider", provider);
+            showActive();
+            modelPicker.open = false;
+            label.focus();
+          });
+        }
+      } catch {
+        options.textContent = "Informasi model belum bisa dimuat.";
+      }
+    }
+    refreshQuota();
+    window.addEventListener("focus", refreshQuota);
+
     async function sendPrompt(text) {
       const prompt = text.trim();
       if (!prompt || sending) return;
@@ -1801,7 +1830,7 @@
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({question: prompt, history: history.slice(-6)})
+          body: JSON.stringify({question: prompt, history: history.slice(-6), provider: selectedProvider})
         });
         const reply = await response.json();
         if (version !== chatVersion) return;
@@ -1822,6 +1851,7 @@
         chatInput.value = prompt;
       } finally {
         if (version === chatVersion) sending = false;
+        refreshQuota();
       }
     }
 
@@ -1834,7 +1864,6 @@
       el.addEventListener("click", () => sendPrompt(el.dataset.prompt));
     });
 
-    // Routes Grid in Fitur MJT
     const routeGrid = document.getElementById("routeGrid");
     const filterBtns = document.querySelectorAll("[data-filter-btn]");
 
@@ -1873,7 +1902,6 @@
     filterBtns.forEach((b) => b.addEventListener("click", () => renderRoutes(b.dataset.filterBtn)));
     renderRoutes("all");
 
-    // Map Pop-up logic
     const mapOverlay = document.getElementById("mapOverlay");
     const mapRouteBar = document.getElementById("mapRouteBar");
     const mapInfoTitle = document.getElementById("mapInfoTitle");
@@ -1931,7 +1959,6 @@
       sendPrompt(currentMapCode === "ALL" ? "Koridor MJT apa saja yang aktif?" : `Info rute dan jam operasional MJT ${currentMapCode}`);
     });
 
-    // Info modal
     const infoOverlay = document.getElementById("infoOverlay");
     const infoTitle = document.getElementById("infoTitle");
     const infoBody = document.getElementById("infoBody");
