@@ -98,10 +98,13 @@ sumber = [
     ("S24", "Jabar ungkap ada 4 pergub yang harus dikebut terkait BRT", "ANTARA Jabar", "media", "",
      "https://jabar.antaranews.com/berita/566954/jabar-ungkap-ada-4-pergub-yang-harus-dikebut-terkait-brt?page=2", "cuplikan",
      "Empat pergub terkait BRT perlu dipercepat. Status penerbitannya tidak diketahui."),
+    ("S25", "FAQ Metro Jabar Trans versi 0.0.1", "Metro Jabar Trans", "dokumen_lokal", "", "",
+     "dibaca_penuh", "File FAQ yang diberikan pengguna. Tanggal terbit tidak tercantum."),
 ]
 tulis("sumber.csv",
       ["id_sumber", "judul", "penerbit", "jenis_sumber", "tanggal_terbit", "url", "tanggal_akses", "cara_akses", "catatan"],
-      [(a, b, c, d, e, f, AKSES, g, h) for a, b, c, d, e, f, g, h in sumber])
+      [(a, b, c, d, e, f, "" if d == "dokumen_lokal" else AKSES, g, h)
+       for a, b, c, d, e, f, g, h in sumber])
 SUMBER_IDS = {s[0] for s in sumber}
 
 # ---------------------------------------------------------------- identitas

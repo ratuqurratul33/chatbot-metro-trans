@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Peta rute Metro Jabar Trans</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        body { margin: 0; font: 1rem system-ui, sans-serif; }
+        #map { height: 100vh; border-radius: .75rem; background: #e6ebef; }
+        #map-status { margin: 0; padding: 1rem; color: #18273f; }
+        .leaflet-tile-pane { filter: saturate(.3) contrast(.9) brightness(1.08); }
+        .leaflet-touch .leaflet-bar a, .leaflet-bar a { width: 34px; height: 34px; line-height: 34px; }
+        .metro-map-reset {
+            padding: .45rem .65rem;
+            border: 1px solid #b9c5d0;
+            border-radius: .4rem;
+            background: white;
+            color: #18273f;
+            font: 600 .8rem system-ui, sans-serif;
+            cursor: pointer;
+        }
+        .metro-stop {
+            box-sizing: border-box;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px #243950;
+        }
+        .metro-stop:focus-visible { outline: 2px solid #172842; outline-offset: 2px; }
+        .metro-stop-reference { border: 2px dashed #562b63; }
+    </style>
+</head>
+<body>
+    <div id="map" role="region" aria-label="Peta interaktif rute Metro Jabar Trans">
+        <p id="map-status" role="status">Memuat peta. Periksa koneksi internet jika peta belum muncul.</p>
+    </div>
+    <script id="route-data" type="application/json">__ROUTE_DATA__</script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        if (window.L) {
+            document.getElementById("map-status").remove();
+            const map = L.map("map", { zoomSnap: .5, wheelPxPerZoomLevel: 100, maxZoom: 19 });
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+            }).addTo(map);
+
+            const routes = JSON.parse(document.getElementById("route-data").textContent);
+            const networkBounds = L.latLngBounds([]);
+            const layers = new Map();
+            const casingPane = map.createPane("routeCasing");
+            casingPane.style.zIndex = 390;
+            casingPane.style.pointerEvents = "none";
+            const stopLayer = L.layerGroup().addTo(map);
+            let focusedRoute = routes.length === 1 ? routes[0].code : null;
+            let selectedMarker;
+            for (const route of routes) {
+                const geometry = { type: "MultiLineString", coordinates: route.lines };
+                const dashArray = route.code.startsWith("FD") ? "6 6" : null;
+                const casing = L.geoJSON(geometry, {
+                    pane: "routeCasing",
+                    interactive: false,
+                    style: { color: "#fff", weight: 3.5, opacity: .9, dashArray }
+                }).addTo(map);
+                const line = L.geoJSON(geometry, {
+                    style: {
+                        color: route.color,
+                        weight: 2,
+                        opacity: .94,
+                        dashArray
+                    }
+                }).addTo(map);
+                const label = document.createElement("span");
+                label.textContent = route.label;
+                line.bindTooltip(label, { sticky: true });
+                line.on("click", () => focusRoute(route.code));
+                const bounds = line.getBounds();
+                const markers = [];
+
+                for (const [index, [name, lon, lat, directionIds, reference]] of (route.stops ?? []).entries()) {
+                    const popup = document.createElement("div");
+                    const title = document.createElement("strong");
+                    title.textContent = name;
+                    popup.append(title);
+                    for (const directionId of directionIds) {
+                        const direction = document.createElement("div");
+                        const label = reference ? "Arah di diagram: " : "";
+                        direction.textContent = label + route.directions[directionId];
+                        popup.append(direction);
+                    }
+                    if (reference) {
+                        const status = document.createElement("p");
+                        status.textContent = "Titik referensi diagram. Layanan K5 saat ini belum terkonfirmasi.";
+                        popup.append(status);
+                    }
+                    const selected = index === route.selectedStop;
+                    const size = selected ? 17 : 10;
+                    const icon = L.divIcon({
+                        className: reference ? "metro-stop metro-stop-reference" : "metro-stop",
+                        iconSize: [size, size]
+                    });
+                    const marker = L.marker([lat, lon], {
+                        icon,
+                        title: name,
+                        zIndexOffset: selected ? 1000 : 0
+                    }).bindPopup(popup);
+                    marker.on("add", () => {
+                        marker.getElement().style.backgroundColor = reference ? "#fff" : route.color;
+                    });
+                    bounds.extend(marker.getLatLng());
+                    markers.push(marker);
+                    if (selected) selectedMarker = marker;
+                }
+                layers.set(route.code, { line, casing, bounds, markers });
+                networkBounds.extend(bounds);
+            }
+
+            const reset = L.control({ position: "topright" });
+            reset.onAdd = () => {
+                const button = L.DomUtil.create("button", "metro-map-reset");
+                button.type = "button";
+                button.textContent = routes.length > 1 ? "Semua rute" : "Lihat seluruh rute";
+                L.DomEvent.disableClickPropagation(button);
+                button.addEventListener("click", () => focusRoute(routes.length === 1 ? routes[0].code : null));
+                return button;
+            };
+            reset.addTo(map);
+
+            function refreshStops() {
+                const markers = layers.get(focusedRoute)?.markers ?? [];
+                const zoom = map.getZoom();
+                const mapBounds = map.getBounds().pad(.1);
+                const cells = new Set();
+                const desired = new Set();
+                for (const marker of markers) {
+                    if (marker === selectedMarker || marker.isPopupOpen()) {
+                        desired.add(marker);
+                        continue;
+                    }
+                    if (zoom < 13 || !mapBounds.contains(marker.getLatLng())) continue;
+                    if (zoom < 17) {
+                        const point = map.latLngToLayerPoint(marker.getLatLng());
+                        const cell = `${Math.floor(point.x / 22)},${Math.floor(point.y / 22)}`;
+                        if (cells.has(cell)) continue;
+                        cells.add(cell);
+                    }
+                    desired.add(marker);
+                }
+                for (const marker of stopLayer.getLayers()) {
+                    if (!desired.has(marker)) stopLayer.removeLayer(marker);
+                }
+                for (const marker of desired) {
+                    if (!stopLayer.hasLayer(marker)) stopLayer.addLayer(marker);
+                }
+            }
+
+            function focusRoute(code) {
+                focusedRoute = code;
+                selectedMarker = null;
+                map.closePopup();
+                const active = layers.get(code);
+                for (const [key, layer] of layers) {
+                    const focused = key === code;
+                    const dimmed = code !== null && !focused;
+                    layer.line.setStyle({ weight: focused ? 3 : 2, opacity: dimmed ? .24 : .94 });
+                    layer.casing.setStyle({ weight: focused ? 4.5 : 3.5, opacity: dimmed ? .25 : .9 });
+                }
+                if (active) active.line.bringToFront();
+                map.fitBounds(active?.bounds ?? networkBounds, { padding: [20, 24], maxZoom: 15 });
+                refreshStops();
+            }
+
+            map.on("moveend", refreshStops);
+            if (selectedMarker) {
+                map.setView(selectedMarker.getLatLng(), 19);
+                selectedMarker.openPopup();
+            } else {
+                focusRoute(focusedRoute);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -17,10 +17,13 @@ from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
+from metro_trip import find_trip
+
 BASE_DIR = Path(__file__).parent
 load_dotenv(BASE_DIR / ".env")          # membaca GEMINI_API_KEY dari file .env
 
 KB_DIR = BASE_DIR / "kb_mjt"
+FAQ_FILE = BASE_DIR / "faq metro trans resmi.txt"
 INDEX_DIR = BASE_DIR / "faiss_mjt_db"
 EMBEDDING_MODEL = "models/gemini-embedding-001"
 CHAT_MODEL = os.getenv("GEMINI_MODEL", "models/gemini-3.5-flash-lite")
@@ -89,6 +92,24 @@ def _lewati(row):
     return row.get("status_verifikasi") == "usang"
 
 
+def read_official_faq():
+    """Baca entri bernomor, termasuk jawaban yang dimulai di baris pertanyaan."""
+    text = FAQ_FILE.read_text(encoding="utf-8-sig").split("Metro Jabar Trans | Copyright", 1)[0]
+    headings = list(re.finditer(r"(?m)^(\d+)\. ([A-Z][^\n?]+\?)[ \t]*", text))
+    entries = []
+    for index, heading in enumerate(headings):
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        answer = text[heading.end():end].replace("\ufffc", "").strip()
+        if heading[1] == "6":
+            answer = re.sub(r"(?m)^(\s*[3-8]\.\s*)([A-Z])", lambda m: (
+                f"{m[1]}Dilarang {m[2].lower()}"
+            ), answer)
+        answer = re.sub(r"(?m)^[ \t]*•[ \t]*", "- ", answer)
+        answer = re.sub(r"(?m)^[ \t]+(\d+\.)[ \t]+", r"\1 ", answer)
+        entries.append((heading[1], heading[2], answer))
+    return entries
+
+
 def build_documents():
     """Ubah 9 file CSV inti menjadi daftar Document (satu baris = satu chunk, kecuali halte dan rencana)."""
     docs = []
@@ -123,6 +144,14 @@ def build_documents():
     for r in read_csv("faq.csv"):
         docs.append(_doc(f"Pertanyaan: {r['pertanyaan']}\nJawaban: {r['jawaban']}",
                          "faq.csv", r["id"], r, r["kategori"]))
+    for number, question, answer in read_official_faq():
+        metadata = {"id_sumber": "S25"}
+        if number == "7":
+            metadata["catatan"] = "Bedakan rentang layanan dan jam keberangkatan terakhir dari halte awal."
+        if number == "10":
+            metadata["status_aktif"] = "rencana"
+        docs.append(_doc(f"Pertanyaan: {question}\nJawaban: {answer}",
+                         FAQ_FILE.name, number, metadata, "faq_resmi"))
 
     # --- koridor dan feeder ---------------------------------------------------------
     nama_koridor = {}
@@ -324,6 +353,9 @@ def ask(llm, vector_db, history, question):
     baku = check_dynamic(question)
     if baku:
         return baku, []
+    trip = find_trip(question)
+    if trip:
+        return trip
     docs = vector_db.similarity_search(make_search_query(history, question), k=TOP_K)
     messages = build_messages(history, question, format_context(docs))
     response = llm.invoke(messages)

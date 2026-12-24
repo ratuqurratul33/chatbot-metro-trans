@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tanya MJT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #f3f7ff;
+      --surface: rgba(255, 255, 255, 0.86);
+      --ink: #0d1b34;
+      --ink-secondary: #4e6280;
+      --ink-muted: #7a8da8;
+      --navy: #0f1d36;
+      --navy-hover: #1b2d4f;
+      --azure: #1d6bff;
+      --border-light: rgba(255, 255, 255, 0.92);
+      --border-soft: rgba(203, 217, 240, 0.72);
+      --shadow-soft: 0 10px 34px rgba(15, 35, 80, 0.065), 0 1px 2px rgba(15, 35, 80, 0.03);
+      --shadow-float: 0 16px 40px rgba(13, 27, 52, 0.16), 0 2px 6px rgba(13, 27, 52, 0.06);
+      --radius-pill: 999px;
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background-color: #eaf2ff;
+      background-image:
+        radial-gradient(ellipse 62% 52% at 10% 8%, rgba(96, 182, 255, 0.56), transparent 60%),
+        radial-gradient(ellipse 54% 48% at 90% 10%, rgba(167, 139, 250, 0.46), transparent 58%),
+        radial-gradient(ellipse 56% 46% at 80% 92%, rgba(56, 212, 240, 0.40), transparent 62%),
+        radial-gradient(ellipse 48% 40% at 16% 88%, rgba(244, 194, 232, 0.36), transparent 62%),
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.55), transparent 68%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient frosted orbs so glass cards visibly refract color */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+      filter: blur(72px);
+    }
+
+    body::before {
+      width: 420px;
+      height: 420px;
+      top: 18%;
+      left: -80px;
+      background: rgba(125, 211, 252, 0.48);
+    }
+
+    body::after {
+      width: 380px;
+      height: 380px;
+      bottom: 8%;
+      right: -70px;
+      background: rgba(165, 180, 252, 0.48);
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* ==================== CUTE GLASSMORPHIC BUS MARK (REUSABLE) ==================== */
+    .mini-bus-logo {
+      position: relative;
+      width: 38px;
+      height: 33px;
+      border-radius: 12px 12px 9px 9px;
+      background: linear-gradient(155deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(186, 230, 253, 0.8) 32%,
+        rgba(129, 140, 248, 0.78) 70%,
+        rgba(56, 189, 248, 0.88) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 8px 18px rgba(59, 102, 230, 0.28),
+        inset 0 2px 5px rgba(255, 255, 255, 0.95),
+        inset 0 -4px 8px rgba(37, 99, 235, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3.5px 4px 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-bus-logo::before,
+    .mini-bus-logo::after {
+      content: "";
+      position: absolute;
+      top: 11px;
+      width: 4.5px;
+      height: 8px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.95), rgba(99, 102, 241, 0.75));
+      border: 0.5px solid rgba(255, 255, 255, 0.85);
+    }
+    .mini-bus-logo::before { left: -3.5px; }
+    .mini-bus-logo::after { right: -3.5px; }
+
+    .mini-led {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #22d3ee, #ffffff, #a78bfa);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.9);
+      margin-bottom: 2.5px;
+    }
+
+    .mini-visor {
+      width: 100%;
+      height: 13px;
+      border-radius: 6px;
+      background: linear-gradient(160deg, rgba(15, 29, 54, 0.86), rgba(30, 58, 118, 0.78));
+      border: 0.5px solid rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-eye {
+      width: 4px;
+      height: 5px;
+      border-radius: 99px;
+      background: #e0f2fe;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.95);
+    }
+
+    .mini-lights {
+      margin-top: auto;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 3px;
+    }
+
+    .mini-lights i {
+      display: block;
+      width: 5.5px;
+      height: 2.6px;
+      border-radius: 99px;
+      background: #fff;
+      box-shadow: 0 0 6px #7dd3fc;
+    }
+
+    /* ==================== HEADER (DESKTOP) ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 76px;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      background: rgba(235, 244, 255, 0.42);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .topbar-spacer { width: 1px; }
+
+    /* Center: Futuristic glass squircle toggle switch (distinct from INVOA) */
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.65), rgba(219, 234, 254, 0.45));
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 10px 30px rgba(29, 78, 216, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      justify-self: center;
+    }
+
+    .mode-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 13px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { color: var(--ink); }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0f1d36 0%, #1e3a6e 100%);
+      color: #ffffff;
+      box-shadow:
+        0 6px 18px rgba(15, 29, 54, 0.26),
+        inset 0 1px 0 rgba(125, 211, 252, 0.45);
+    }
+
+    .mode-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Right: Brand + Cute Glassmorphic Bus Logo (kanan atas) */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      justify-self: end;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: -0.03em;
+    }
+
+    /* ==================== MAIN ==================== */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 22px 34px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== VIEW 1: CHAT MJT ==================== */
+    .chat-hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 0 10px;
+      gap: 10px;
+    }
+
+    /* Big Futuristic Blurred Boxy Bus AI Logo */
+    .ai-bus-stage {
+      position: relative;
+      width: 132px;
+      height: 110px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+      animation: busFloat 4.8s ease-in-out infinite;
+    }
+
+    @keyframes busFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .ai-bus-aura {
+      position: absolute;
+      inset: 8px 6px 2px;
+      border-radius: 34px;
+      background: conic-gradient(from 140deg at 50% 50%, #38bdf8, #6366f1, #c084fc, #22d3ee, #38bdf8);
+      filter: blur(22px);
+      opacity: 0.62;
+      animation: auraShift 8s linear infinite;
+    }
+
+    @keyframes auraShift {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .ai-bus-body {
+      position: relative;
+      width: 88px;
+      height: 76px;
+      border-radius: 26px 26px 20px 20px;
+      background: linear-gradient(155deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(186, 230, 253, 0.78) 28%,
+        rgba(129, 140, 248, 0.72) 66%,
+        rgba(56, 189, 248, 0.85) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 18px 34px rgba(55, 78, 198, 0.24),
+        inset 0 6px 14px rgba(255, 255, 255, 0.95),
+        inset 0 -10px 18px rgba(37, 99, 235, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 9px 10px;
+      z-index: 2;
+    }
+
+    .ai-bus-body::before {
+      content: "";
+      position: absolute;
+      inset: 3px 6px auto;
+      height: 22px;
+      border-radius: 18px 18px 10px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    .bus-mirror {
+      position: absolute;
+      top: 26px;
+      width: 9px;
+      height: 18px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.9), rgba(99, 102, 241, 0.65));
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.18);
+      z-index: 1;
+    }
+    .bus-mirror.left { left: 14px; }
+    .bus-mirror.right { right: 14px; }
+
+    .bus-led {
+      width: 34px;
+      height: 5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.95), rgba(255, 255, 255, 0.95), rgba(167, 139, 250, 0.95));
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      margin-bottom: 6px;
+    }
+
+    .bus-visor {
+      width: 100%;
+      height: 31px;
+      border-radius: 13px;
+      background: linear-gradient(160deg, rgba(15, 29, 54, 0.82), rgba(30, 58, 118, 0.72));
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bus-visor::after {
+      content: "";
+      position: absolute;
+      inset: -10px auto -10px -18px;
+      width: 34px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+      transform: skewX(-24deg);
+    }
+
+    .bus-eye {
+      width: 8px;
+      height: 10px;
+      border-radius: 99px;
+      background: #e0f2fe;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.95);
+    }
+
+    .bus-lights {
+      margin-top: auto;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    .headlight {
+      width: 13px;
+      height: 6px;
+      border-radius: 99px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 18px rgba(56, 189, 248, 0.75);
+    }
+
+    .bumper-glow {
+      width: 18px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(15, 29, 54, 0.28);
+    }
+
+    .ai-bus-shadow {
+      position: absolute;
+      bottom: 4px;
+      width: 72px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(37, 99, 235, 0.28), transparent 72%);
+      filter: blur(4px);
+    }
+
+    .welcome-eyebrow {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .welcome-title {
+      font-size: clamp(1.75rem, 4.2vw, 2.42rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.14;
+      color: var(--ink);
+    }
+
+    .welcome-sub {
+      font-size: 0.93rem;
+      color: var(--ink-secondary);
+      max-width: 460px;
+      line-height: 1.5;
+    }
+
+    /* Chat messages */
+    .chat-messages {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+      padding: 6px 0 20px;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .chat-messages.has-messages { display: flex; }
+
+    .msg {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .msg.user { justify-content: flex-end; }
+
+    .msg-avatar {
+      width: 34px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #38bdf8, #4f46e5);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+      box-shadow: 0 5px 14px rgba(56, 110, 240, 0.25);
+    }
+
+    .msg-bubble {
+      max-width: min(82%, 560px);
+      padding: 13px 16px;
+      border-radius: 18px;
+      font-size: 0.93rem;
+      line-height: 1.56;
+    }
+
+    .msg.user .msg-bubble {
+      background: var(--navy);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 8px 20px rgba(15, 29, 54, 0.16);
+    }
+
+    .msg.bot .msg-bubble {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      color: var(--ink);
+      border-top-left-radius: 6px;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .source-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(226, 236, 252, 0.72);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .inline-map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: background 0.14s ease;
+    }
+
+    .inline-map-btn:hover { background: #bae6fd; }
+
+    /* Composer (only "Buka Peta Online" tag kept!) */
+    .composer-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin: 12px auto 0;
+    }
+
+    .composer-box {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.62), rgba(240, 247, 255, 0.44));
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      border-radius: 22px;
+      padding: 11px 12px 11px 18px;
+      box-shadow:
+        0 14px 36px rgba(15, 35, 80, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      transition: box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .composer-box:focus-within {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(242, 248, 255, 0.56));
+      border-color: rgba(96, 165, 250, 0.72);
+      box-shadow:
+        0 16px 38px rgba(29, 107, 255, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .composer-row input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      min-width: 0;
+      padding: 5px 0;
+    }
+
+    .composer-row input::placeholder { color: #8496b0; }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--navy);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .send-btn:hover { background: var(--navy-hover); transform: scale(1.04); }
+    .send-btn svg { width: 17px; height: 17px; }
+
+    .composer-tools {
+      display: flex;
+      align-items: center;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(226, 234, 246, 0.85);
+    }
+
+    .tool-pill.map-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--navy);
+      color: #fff;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    .tool-pill.map-pill:hover {
+      background: var(--navy-hover);
+      transform: translateY(-1px);
+    }
+    .tool-pill svg { width: 13px; height: 13px; }
+
+    /* 3 Compact Boxes Below AI Input */
+    .quick-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .trio-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.54), rgba(235, 245, 255, 0.34));
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 8px 22px rgba(15, 35, 80, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      text-align: left;
+      transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .trio-card:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(238, 246, 255, 0.5));
+      box-shadow: 0 12px 26px rgba(15, 35, 80, 0.1);
+    }
+
+    .trio-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .trio-icon svg { width: 16px; height: 16px; }
+
+    .trio-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .footnote {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 12px;
+    }
+
+    /* ==================== VIEW 2: FITUR MJT ==================== */
+    .hub-wrap {
+      max-width: 720px;
+      width: 100%;
+      margin: 4px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Dark-navy Hero Map Pop-up Card */
+    .map-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 20px 22px;
+      background: linear-gradient(135deg, #0d1b34 0%, #142a52 60%, #163a70 100%);
+      color: #fff;
+      box-shadow: 0 18px 40px rgba(13, 27, 52, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .map-hero:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 46px rgba(13, 27, 52, 0.28);
+    }
+
+    .map-hero-bg {
+      position: absolute;
+      right: -12px;
+      top: -10px;
+      bottom: -10px;
+      width: 56%;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .map-hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 390px;
+    }
+
+    .map-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #7dd3fc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    .map-hero h2 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 5px;
+    }
+
+    .map-hero p {
+      font-size: 0.85rem;
+      line-height: 1.48;
+      color: rgba(226, 238, 255, 0.82);
+    }
+
+    .map-hero-cta {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 17px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
+      flex-shrink: 0;
+    }
+
+    /* ONLY 3 Compact Centered Feature Cards in Fitur MJT */
+    .bento-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bento-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 12px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.54), rgba(232, 243, 255, 0.32));
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow:
+        0 8px 24px rgba(15, 35, 80, 0.065),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.16s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(238, 246, 255, 0.52));
+      box-shadow: 0 14px 28px rgba(15, 35, 80, 0.11);
+    }
+
+    .bento-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+    }
+
+    .bento-icon svg { width: 20px; height: 20px; }
+
+    .bento-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .bento-sub {
+      display: none;
+    }
+
+    /* Compact hover tooltip (desktop) */
+    .bento-card[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%) translateY(4px);
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 8px 20px rgba(13, 27, 52, 0.2);
+      z-index: 10;
+    }
+
+    .bento-card[data-tip]:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Route list */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.42);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .filter-pill.active {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .route-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 17px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.52), rgba(235, 245, 255, 0.3));
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 6px 20px rgba(15, 35, 80, 0.055),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      text-align: left;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .route-card:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(238, 246, 255, 0.5));
+    }
+
+    .route-chip {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 11px;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .route-meta-wrap { flex: 1; min-width: 0; cursor: pointer; }
+
+    .route-name {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .route-sub {
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .route-pin-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #edf4ff;
+      color: #1d6bff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.14s ease;
+    }
+
+    .route-pin-btn:hover { background: #dbeafe; }
+
+    /* ==================== MOBILE FLOATING DOCK ==================== */
+    .mobile-dock { display: none; }
+
+    /* ==================== POP-UP: PETA ONLINE ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(10, 20, 42, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay.open { display: flex; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .map-modal {
+      width: 100%;
+      max-width: 820px;
+      background: #f8fbff;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(8, 18, 40, 0.32);
+      display: flex;
+      flex-direction: column;
+      max-height: 90dvh;
+      animation: fadeUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .map-modal-head {
+      padding: 16px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
+      border-bottom: 1px solid #e5ecf6;
+    }
+
+    .map-modal-title h3 { font-size: 1.04rem; font-weight: 800; letter-spacing: -0.02em; }
+    .map-modal-title span { font-size: 0.76rem; color: var(--ink-secondary); font-weight: 600; }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: #f1f5fb;
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: #e2eaf6; color: var(--ink); }
+
+    .map-route-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      overflow-x: auto;
+      background: #fff;
+      border-bottom: 1px solid #e5ecf6;
+      scrollbar-width: none;
+    }
+    .map-route-bar::-webkit-scrollbar { display: none; }
+
+    .map-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #f1f5fb;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .map-chip i { width: 8px; height: 8px; border-radius: 50%; }
+    .map-chip.active { background: var(--navy); color: #fff; }
+
+    .map-canvas-wrap {
+      position: relative;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(219, 234, 254, 0.7), transparent 45%),
+        linear-gradient(180deg, #e8f1fb 0%, #f1f6fd 100%);
+      height: 350px;
+      overflow: hidden;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.25s ease;
+      transform-origin: center center;
+    }
+
+    .map-line {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .map-line.dim { opacity: 0.16; }
+
+    .map-zoom {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #d7e2f2;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(15, 35, 80, 0.08);
+    }
+
+    .map-footer {
+      padding: 14px 20px 18px;
+      background: #fff;
+      border-top: 1px solid #e5ecf6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .map-selected-info strong { display: block; font-size: 0.92rem; font-weight: 800; }
+    .map-selected-info span { font-size: 0.79rem; color: var(--ink-secondary); }
+
+    .map-footer-actions { display: inline-flex; gap: 8px; }
+
+    .btn-primary {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--navy-hover); }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #eef4ff;
+      color: #1d4ed8;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* Info Sheet Modal */
+    .info-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 28px 64px rgba(8, 18, 40, 0.28);
+      animation: fadeUp 0.18s ease;
+    }
+
+    .info-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .info-sheet-head h3 { font-size: 1.06rem; font-weight: 800; }
+    .info-sheet-body { font-size: 0.9rem; line-height: 1.6; color: #334155; margin-bottom: 16px; }
+
+    .info-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff7ed;
+      color: #9a3412;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* ==================== MOBILE ==================== */
+    @media (max-width: 768px) {
+      .topbar {
+        height: 64px;
+        padding: 0 16px;
+        grid-template-columns: 1fr;
+      }
+
+      .topbar .topbar-spacer,
+      .topbar .mode-switch { display: none; }
+
+      main {
+        padding: 8px 16px calc(108px + env(safe-area-inset-bottom));
+      }
+
+      .ai-bus-stage { width: 118px; height: 98px; }
+
+      .quick-trio {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .map-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px;
+      }
+      .map-hero-bg { width: 70%; opacity: 0.4; }
+
+      .bento-trio {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .bento-card { padding: 12px 10px; gap: 8px; border-radius: 16px; }
+      .bento-icon { width: 34px; height: 34px; border-radius: 11px; }
+      .bento-title { font-size: 0.8rem; }
+      .bento-sub { display: none; }
+
+      .route-grid { grid-template-columns: 1fr; }
+
+      .mobile-dock {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        z-index: 45;
+        padding: 0 16px;
+        pointer-events: none;
+      }
+
+      .mobile-dock .mode-switch {
+        pointer-events: auto;
+        box-shadow: var(--shadow-float);
+      }
+
+      .mobile-dock .mode-btn {
+        padding: 10px 18px;
+        font-size: 0.86rem;
+      }
+
+      .mobile-map-fab {
+        pointer-events: auto;
+        width: 50px;
+        height: 50px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #38bdf8, #1d6bff);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 10px 26px rgba(29, 107, 255, 0.38);
+        border: 1.5px solid rgba(255, 255, 255, 0.65);
+        flex-shrink: 0;
+      }
+
+      .overlay { align-items: flex-end; padding: 0; }
+      .map-modal, .info-sheet { max-width: none; border-radius: 26px 26px 0 0; }
+      .map-canvas-wrap { height: 280px; }
+      .map-footer { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+      .info-sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    }
+    .app-tools { display: flex; gap: 6px; align-items: center; }
+    .app-tools button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border-soft); border-radius: 999px; padding: .45rem .65rem; cursor: pointer; white-space: nowrap; }
+    #newChat { display: inline-flex; align-items: center; gap: .4rem; }
+    #newChat svg { width: 20px; height: 20px; color: var(--azure); flex: none; }
+    .app-credits { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.2rem; padding: 1rem 1rem 6rem; color: var(--ink-secondary); font-size: .8rem; }
+    .app-credits a, .msg-bubble a, #infoBody a { color: var(--azure); }
+    #mapFrame { width: 100%; height: 100%; border: none; }
+    #infoBody { max-height: 55dvh; overflow: auto; }
+    #infoBody img { display: block; max-width: 100%; }
+    #infoBody details, .msg-bubble details { margin-block: .65rem; }
+    .feature-entry { padding: .8rem; border: 1px solid var(--border-soft); border-radius: 14px; background: var(--surface); }
+    .feature-entry summary { font-weight: 700; cursor: pointer; }
+    .feature-entry > :not(summary) { margin-top: .65rem; }
+    .feature-entry ol { margin-inline-start: 1.7rem; padding-inline-start: .5rem; border-inline-start: 2px solid var(--border-soft); }
+    .feature-entry li { padding: .2rem .35rem; }
+    .feature-search { width: 100%; padding: .65rem .8rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; }
+    .route-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: .65rem; }
+    .route-gallery a { padding: .5rem; border-radius: 12px; border: 1px solid var(--border-soft); background: var(--surface); font-weight: 700; }
+    .route-gallery img { width: 100%; margin-top: .45rem; border-radius: 8px; aspect-ratio: 1; object-fit: contain; }
+    .info-sheet {
+      --panel-accent: #446cd0;
+      width: min(100%, 638px);
+      max-width: none;
+      border: 1px solid var(--border-light);
+      background: radial-gradient(ellipse at top left, rgb(107 152 255 / 13%), transparent 55%), var(--surface);
+      color: var(--ink);
+    }
+    .info-sheet:has(.feature-search) { --panel-accent: #7759b6; }
+    .info-sheet:has(.route-gallery) { --panel-accent: #287e80; }
+    [data-theme="dark"] .info-sheet { --panel-accent: #a6bdff; }
+    .info-sheet-head { gap: 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--border-soft); }
+    .info-sheet-head h3 { font-size: clamp(1.12rem, 3.4vw, 1.42rem); line-height: 1.25; letter-spacing: -.03em; }
+    #infoBody { padding: .25rem .45rem .35rem 0; scrollbar-width: thin; color: var(--ink); }
+    .feature-intro { margin: .35rem 0 .85rem; font-size: .8rem; color: var(--ink-secondary); }
+    #infoBody .feature-entry { padding: .65rem .85rem; margin: .5rem 0; }
+    .feature-entry[open] { border-color: color-mix(in srgb, var(--panel-accent) 45%, var(--border-soft)); }
+    .feature-entry summary { padding-block: .28rem; line-height: 1.45; }
+    .feature-entry summary::marker { color: var(--panel-accent); }
+    .feature-entry .feature-entry { background: color-mix(in srgb, var(--panel-accent) 6%, var(--surface)); }
+    .feature-entry ol { margin-block: .45rem; border-color: var(--panel-accent); }
+    .feature-code {
+      display: inline-block; margin-inline: .25rem .45rem; padding: .12rem .46rem;
+      border-radius: .45rem; color: var(--ink); font-size: .73rem; font-weight: 800;
+      background: color-mix(in srgb, var(--route-color, var(--panel-accent)) 16%, var(--surface));
+    }
+    .feature-search:focus-visible, .feature-entry summary:focus-visible, .route-gallery a:focus-visible {
+      outline: 2px solid var(--panel-accent); outline-offset: 2px;
+    }
+    .route-gallery { gap: .85rem; }
+    .route-gallery a { padding: .65rem; text-decoration: none; }
+    .route-gallery a:hover { border-color: var(--panel-accent); }
+    .route-gallery img { background: color-mix(in srgb, var(--panel-accent) 7%, var(--surface)); }
+    .msg-bubble li { margin-inline-start: 1.25rem; }
+    :root[data-theme="dark"] { color-scheme: dark; --bg-base: #101a30; --surface: #202e49; --ink: #f0f5ff; --ink-secondary: #c0cfe6; --ink-muted: #a4b7d6; --border-light: #405477; --border-soft: #405477; --azure: #96bdff; }
+    [data-theme="dark"] body { background: radial-gradient(ellipse at top, #273858, #101a30 65%); }
+    [data-theme="dark"] :is(.topbar,.mode-switch,.mode-btn.active,.composer-box,.bento-card,.route-card,.trio-card,.msg-bubble,.map-modal,.info-modal,.map-route-bar,.map-footer,.map-chip,.filter-btn,.close-btn) { background: var(--surface); color: var(--ink); border-color: var(--border-soft); }
+    [data-theme="dark"] :is(.mode-btn,.composer-box input,.composer-box textarea) { color: var(--ink); }
+    @media (max-width: 768px) { .app-tools span { display: none; } .app-credits { padding-bottom: 9rem; } }
+    .topbar { height: 84px; flex-shrink: 0; }
+    body:has(#view-chat.active) { height: 100dvh; overflow: hidden; }
+    body:has(#view-chat.active) main { min-height: 0; padding-bottom: 0; }
+    #view-chat { min-height: 0; }
+    .chat-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .composer-wrap { flex: none; margin-top: 8px; }
+    .composer-wrap .footnote { margin: 5px 0 0; font-size: .72rem; }
+    .app-credits { flex: none; gap: .15rem .8rem; padding: .35rem 1rem .65rem; font-size: .72rem; }
+    .map-hero {
+      background: linear-gradient(135deg, var(--surface), rgba(219, 235, 255, .54));
+      color: var(--ink);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-soft);
+    }
+    .map-hero:hover { box-shadow: var(--shadow-float); }
+    .map-hero-bg { opacity: .32; }
+    .map-hero-badge { color: var(--ink-secondary); background: var(--surface); border-color: var(--border-soft); }
+    .map-hero p { color: var(--ink-secondary); }
+    .map-hero-cta { background: var(--surface); color: var(--ink); border: 1px solid var(--border-soft); box-shadow: none; }
+    [data-theme="dark"] .map-hero { background: linear-gradient(135deg, var(--surface), #172440); }
+    @media (max-width: 768px) {
+      .topbar { height: 70px; grid-template-columns: 1fr auto; }
+      .app-credits { padding: .35rem .7rem calc(76px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- DESKTOP HEADER -->
+  <header class="topbar">
+    <div class="app-tools">
+      <button type="button" id="newChat" aria-label="Percakapan baru" title="Percakapan baru">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h1v3l4-3h6a3 3 0 0 0 3-3v-4"/>
+          <path d="M19 2v6m-3-3h6M7 9h5m-5 4h9"/>
+        </svg>
+        <span>Chat baru</span>
+      </button>
+      <button type="button" id="themeToggle" aria-label="Mode gelap" title="Mode gelap">☾</button>
+    </div>
+
+    <!-- Center: Futuristic Glass Squircle Switch -->
+    <nav class="mode-switch" role="tablist" aria-label="Pilih mode">
+      <button class="mode-btn active" role="tab" aria-selected="true" data-mode="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Chat MJT
+      </button>
+      <button class="mode-btn" role="tab" aria-selected="false" data-mode="fitur">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+        </svg>
+        Fitur MJT
+      </button>
+    </nav>
+
+    <!-- Right: Brand + Cute Glassmorphic Bus Logo -->
+    <a class="brand" href="#" aria-label="Tanya MJT">
+      <span>Tanya MJT</span>
+      <span class="mini-bus-logo" aria-hidden="true">
+        <span class="mini-led"></span>
+        <span class="mini-visor">
+          <span class="mini-eye"></span>
+          <span class="mini-eye"></span>
+        </span>
+        <span class="mini-lights"><i></i><i></i></span>
+      </span>
+    </a>
+  </header>
+
+  <main>
+    <!-- ==================== MODE 1: CHAT MJT ==================== -->
+    <section class="view active" id="view-chat" aria-label="Chat MJT">
+      <div class="chat-scroll">
+      <div class="chat-hero" id="chatWelcome">
+        <!-- Big Futuristic Blurred Boxy Bus AI Logo -->
+        <div class="ai-bus-stage" aria-hidden="true">
+          <div class="ai-bus-aura"></div>
+          <div class="bus-mirror left"></div>
+          <div class="bus-mirror right"></div>
+          <div class="ai-bus-body">
+            <div class="bus-led"></div>
+            <div class="bus-visor">
+              <span class="bus-eye"></span>
+              <span class="bus-eye"></span>
+            </div>
+            <div class="bus-lights">
+              <span class="headlight"></span>
+              <span class="bumper-glow"></span>
+              <span class="headlight"></span>
+            </div>
+          </div>
+          <div class="ai-bus-shadow"></div>
+        </div>
+
+        <p class="welcome-eyebrow" id="greetingText">Selamat malam!</p>
+        <h1 class="welcome-title">Mau naik MJT ke mana?</h1>
+        <p class="welcome-sub">Tanya rute, halte, tarif, atau buka peta interaktif Metro Jabar Trans Bandung Raya.</p>
+      </div>
+
+        <div class="quick-trio" id="quickTrio">
+          <button class="trio-card" data-prompt="Apa itu MJT dan apa perbedaan koridor dengan feeder?">
+            <span class="trio-icon" style="background:#e0e7ff;color:#4338ca" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="13" rx="3"></rect>
+                <path d="M4 11h16M8 17l-1 3M16 17l1 3"></path>
+              </svg>
+            </span>
+            <span class="trio-title">Apa itu MJT &amp; perbedaannya</span>
+          </button>
+
+          <button class="trio-card" data-prompt="Dari UNPAD Jatinangor ke Istana Plaza naik apa?">
+            <span class="trio-icon" style="background:#e0f2fe;color:#0284c7" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="18" r="2.5"></circle>
+                <circle cx="18" cy="6" r="2.5"></circle>
+                <path d="M8.5 18H13a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4.5"></path>
+              </svg>
+            </span>
+            <span class="trio-title">Cari rute</span>
+          </button>
+
+          <button class="trio-card" data-prompt="Berapa tarif MJT dan bagaimana cara bayarnya?">
+            <span class="trio-icon" style="background:#dcfce7;color:#059669" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+                <path d="M3 10h18"></path>
+              </svg>
+            </span>
+            <span class="trio-title">Tarif &amp; cara bayar</span>
+          </button>
+        </div>
+
+      <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+      </div>
+
+      <!-- Composer + ONLY Buka Peta Online tag + 3 Compact Cards Below -->
+      <div class="composer-wrap">
+        <form class="composer-box" id="chatForm">
+          <div class="composer-row">
+            <input
+              type="text"
+              id="chatInput"
+              placeholder="Contoh: dari UNPAD Jatinangor ke Istana Plaza naik apa?"
+              autocomplete="off"
+            />
+            <button type="submit" class="send-btn" aria-label="Kirim pesan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="composer-tools">
+            <button type="button" class="tool-pill map-pill" data-open-map="ALL">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+              </svg>
+              Buka Peta Online
+            </button>
+          </div>
+        </form>
+
+        <!-- 3 Compact Boxes Below Input -->
+        <p class="footnote">Peta Online tersedia di Chat dan Fitur MJT.</p>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 2: FITUR MJT ==================== -->
+    <section class="view" id="view-fitur" aria-label="Fitur MJT">
+      <div class="hub-wrap">
+        <!-- Dark-navy Hero Map Pop-up Card -->
+        <button class="map-hero" data-open-map="ALL">
+          <svg class="map-hero-bg" viewBox="0 0 360 180" fill="none" aria-hidden="true">
+            <path d="M10 150 C80 120, 120 40, 210 55 S300 130, 350 90" stroke="#00A64F" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+            <path d="M-10 85 C70 95, 130 90, 220 75 S310 55, 365 40" stroke="#ED1C24" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+            <path d="M60 175 C115 110, 165 115, 215 80 S290 15, 340 25" stroke="#EC008C" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+            <path d="M40 25 C120 55, 180 135, 310 150" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" opacity="0.7"/>
+            <circle cx="210" cy="55" r="6" fill="#fff"/>
+            <circle cx="215" cy="80" r="6" fill="#fff"/>
+            <circle cx="155" cy="112" r="5" fill="#7dd3fc"/>
+          </svg>
+          <div class="map-hero-content">
+            <span class="map-hero-badge">POP-UP INTERAKTIF · K1–K6 &amp; FD1–FD2</span>
+            <h2>Peta Online MJT</h2>
+            <p>Lihat lintasan berwarna, fokus per rute, cek jam operasional, lalu langsung tanya ke Chat MJT.</p>
+          </div>
+          <span class="map-hero-cta">
+            Buka Peta
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </span>
+        </button>
+
+        <!-- ONLY 3 Compact Centered Feature Cards -->
+        <div class="bento-trio">
+          <button class="bento-card" data-feature="offline" data-tip="Skema halte K1–K6 tanpa internet">
+            <span class="bento-icon" style="background:#e0e7ff;color:#4338ca">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+            <div class="bento-title">Rute Offline</div>
+          </button>
+
+          <button class="bento-card" data-feature="faq" data-tip="12 tanya jawab resmi MJT">
+            <span class="bento-icon" style="background:#f3e8ff;color:#7e22ce">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </span>
+            <div class="bento-title">FAQ Resmi</div>
+          </button>
+
+          <button class="bento-card" data-feature="gambar" data-tip="Foto & infografis tiap jalur">
+            <span class="bento-icon" style="background:#dcfce7;color:#15803d">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+              </svg>
+            </span>
+            <div class="bento-title">Gambar Rute</div>
+          </button>
+        </div>
+
+        <!-- Routes Directory (Jam operasional + nama koridor & feeder) -->
+        <div>
+          <div class="section-head">
+            <h3>Koridor &amp; Feeder</h3>
+            <div class="filter-pills">
+              <button class="filter-pill active" data-filter-btn="all">Semua</button>
+              <button class="filter-pill" data-filter-btn="koridor">Koridor (6)</button>
+              <button class="filter-pill" data-filter-btn="feeder">Feeder (2)</button>
+            </div>
+          </div>
+          <div class="route-grid" id="routeGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="app-credits">
+    <a href="https://wa.me/6282121211800">WhatsApp CS Metro Jabar Trans</a>
+    <span>Dibuat oleh <a href="https://github.com/ratuquratul33">ratuquratul33</a> dan <a href="https://github.com/yuliaaln">yuliaaln</a></span>
+  </footer>
+
+  <!-- MOBILE FLOATING DOCK -->
+  <div class="mobile-dock">
+    <nav class="mode-switch" role="tablist" aria-label="Pilih mode mobile">
+      <button class="mode-btn active" role="tab" aria-selected="true" data-mode="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Chat MJT
+      </button>
+      <button class="mode-btn" role="tab" aria-selected="false" data-mode="fitur">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+        </svg>
+        Fitur MJT
+      </button>
+    </nav>
+    <button class="mobile-map-fab" data-open-map="ALL" aria-label="Buka Peta Online">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+        <line x1="8" y1="2" x2="8" y2="18"></line>
+        <line x1="16" y1="6" x2="16" y2="22"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- POP-UP: PETA ONLINE INTERAKTIF -->
+  <div class="overlay" id="mapOverlay" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div class="map-modal">
+      <div class="map-modal-head">
+        <div class="map-modal-title">
+          <h3 id="mapTitle">Peta Online Metro Jabar Trans</h3>
+          <span>Peta jalan interaktif · Rute dan titik halte</span>
+        </div>
+        <button class="close-btn" id="mapClose" aria-label="Tutup peta">&times;</button>
+      </div>
+
+      <div class="map-route-bar" id="mapRouteBar"></div>
+
+      <div class="map-canvas-wrap">
+        <iframe id="mapFrame" title="Peta jalan dan halte Metro Jabar Trans"></iframe>
+
+        <div class="map-zoom">
+
+
+
+        </div>
+      </div>
+
+      <div class="map-footer">
+        <div class="map-selected-info">
+          <strong id="mapInfoTitle">Semua Rute Aktif (K1–K6 &amp; FD1–FD2)</strong>
+          <span id="mapInfoSub">Ketuk chip atau garis warna untuk fokus ke satu koridor.</span>
+        </div>
+        <div class="map-footer-actions">
+          <button class="btn-secondary" id="mapAskBtn">Tanya di Chat</button>
+          <button class="btn-primary" id="mapCloseBottom">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP: INFO -->
+  <div class="overlay" id="infoOverlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="info-sheet">
+      <div class="info-sheet-head">
+        <h3 id="infoTitle">Detail</h3>
+        <button class="close-btn" id="infoClose" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="info-sheet-body" id="infoBody"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-secondary" id="infoMapBtn" style="flex:1">Lihat di Peta</button>
+        <button class="btn-primary" id="infoAskBtn" style="flex:1.4">Tanya di Chat MJT</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROUTES = [
+      { code: "K1", type: "koridor", color: "#00A64F", name: "Leuwipanjang – Soreang", operator: "Perum DAMRI", hours: "04:40–20:30", note: "Jumlah halte 17 vs 18 antar sumber." },
+      { code: "K2", type: "koridor", color: "#ED1C24", name: "Kota Baru Parahyangan – Alun-Alun Bandung", operator: "PT Big Bird", hours: "04:30–20:00", note: "" },
+      { code: "K3", type: "koridor", color: "#562B63", name: "Baleendah – BEC", operator: "PT Big Bird", hours: "04:30–20:00", note: "" },
+      { code: "K4", type: "koridor", color: "#2E3192", name: "Leuwipanjang – Unpad Dipatiukur", operator: "Perum DAMRI", hours: "04:30–20:30", note: "" },
+      { code: "K5", type: "koridor", color: "#EC008C", name: "Unpad Dipatiukur – Unpad Jatinangor", operator: "Perum DAMRI · Tol", hours: "04:30–19:30*", note: "Jam akhir tercatat 19:30 (resmi) vs 20:10 (pembanding)." },
+      { code: "K6", type: "koridor", color: "#F04B23", name: "Leuwipanjang – Majalaya", operator: "Perum DAMRI", hours: "06:00–14:00*", note: "Beroperasi sampai siang; 14:00 (resmi) vs 13:00 (pembanding)." },
+      { code: "FD1", type: "feeder", color: "#22B473", name: "Soetta Kiaracondong – Pasar Baru ABC", operator: "Feeder · Kobanter Baru", hours: "05:00–20:00", note: "Perlu verifikasi resmi Dishub Jabar." },
+      { code: "FD2", type: "feeder", color: "#C0282C", name: "Cicadas Kiaracondong – Telkom Rajawali", operator: "Feeder · Kobanter Baru", hours: "05:00–20:00", note: "Perlu verifikasi resmi Dishub Jabar." }
+    ];
+
+    const FEATURE_INFO = {
+      offline: {
+        title: "Rute Offline (Skema Halte)",
+        body: "Daftar dan skema urutan halte koridor K1–K6 yang bisa diunduh dalam format HTML ringan untuk dibuka tanpa koneksi internet.",
+        prompt: "Halte penting apa saja di koridor K1 sampai K6?"
+      },
+      faq: {
+        title: "FAQ Resmi MJT",
+        body: "Membaca langsung 12 pertanyaan resmi dari file faq metro trans resmi.txt mencakup aturan penumpang, barang bawaan, pembayaran, hingga layanan pelanggan.",
+        prompt: "Apa saja aturan naik bus Metro Jabar Trans?"
+      },
+      gambar: {
+        title: "Gambar Rute",
+        body: "Galeri infografis dan foto jalur dari folder Foto Rute (seperti K1.png, K2.jpg, FD1.webp) untuk melihat lintasan secara visual.",
+        prompt: "Koridor MJT apa saja yang aktif saat ini?"
+      }
+    };
+
+    // Greeting
+    const h = new Date().getHours();
+    document.getElementById("greetingText").textContent =
+      h < 11 ? "Selamat pagi!" : h < 15 ? "Selamat siang!" : h < 18 ? "Selamat sore!" : "Selamat malam!";
+
+    // Mode toggle sync
+    const modeBtns = document.querySelectorAll(".mode-btn");
+    const views = { chat: document.getElementById("view-chat"), fitur: document.getElementById("view-fitur") };
+
+    function setMode(mode) {
+      modeBtns.forEach((b) => {
+        const active = b.dataset.mode === mode;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === mode));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    modeBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+    // Chat logic
+    const chatWelcome = document.getElementById("chatWelcome");
+    const quickTrio = document.getElementById("quickTrio");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatInput = document.getElementById("chatInput");
+
+    function appendMessage(role, html, source, mapCode) {
+      chatWelcome.style.display = "none";
+      quickTrio.style.display = "none";
+      chatMessages.classList.add("has-messages");
+      const row = document.createElement("div");
+      row.className = `msg ${role}`;
+      if (role === "bot") {
+        row.innerHTML = `
+          <div class="msg-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1">
+              <rect x="4" y="4" width="16" height="13" rx="3"></rect>
+              <path d="M4 11h16"></path>
+            </svg>
+          </div>
+          <div class="msg-bubble">
+            <div>${html}</div>
+            <div class="msg-actions">
+              ${source ? `<span class="source-tag">${source}</span>` : ""}
+              ${mapCode ? `<button class="inline-map-btn" data-open-map="${mapCode}">Lihat Peta ${mapCode === "ALL" ? "Online" : mapCode}</button>` : ""}
+            </div>
+          </div>`;
+        const inlineBtn = row.querySelector("[data-open-map]");
+        if (inlineBtn) inlineBtn.addEventListener("click", () => openMap(inlineBtn.dataset.openMap));
+      } else {
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = html;
+        row.appendChild(bubble);
+      }
+      chatMessages.appendChild(row);
+      const scroll = chatMessages.closest(".chat-scroll");
+      scroll.scrollTop = scroll.scrollHeight;
+    }
+
+    let history = [];
+    let chatVersion = 0;
+    let sending = false;
+    chatInput.maxLength = 500;
+    const safe = (value) => {
+      const node = document.createElement("span");
+      node.textContent = value;
+      return node.innerHTML.replaceAll('"', "&quot;");
+    };
+    document.getElementById("newChat").addEventListener("click", () => {
+      chatVersion++;
+      sending = false;
+      history = [];
+      chatMessages.replaceChildren();
+      chatMessages.classList.remove("has-messages");
+      chatWelcome.style.removeProperty("display");
+      quickTrio.style.removeProperty("display");
+      chatInput.value = "";
+      setMode("chat");
+      chatInput.focus();
+    });
+    const themeToggle = document.getElementById("themeToggle");
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      themeToggle.textContent = dark ? "☀" : "☾";
+      themeToggle.setAttribute("aria-label", dark ? "Mode terang" : "Mode gelap");
+      themeToggle.title = themeToggle.getAttribute("aria-label");
+    }
+    setTheme(localStorage.getItem("mjt-theme") === "dark");
+    themeToggle.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme !== "dark";
+      setTheme(dark);
+      localStorage.setItem("mjt-theme", dark ? "dark" : "light");
+    });
+    async function sendPrompt(text) {
+      const prompt = text.trim();
+      if (!prompt || sending) return;
+      const version = chatVersion;
+      sending = true;
+      setMode("chat");
+      appendMessage("user", prompt);
+      chatInput.value = "";
+      appendMessage("bot", "Sedang mencari informasi…");
+      const pending = chatMessages.lastElementChild;
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({question: prompt, history: history.slice(-6)})
+        });
+        const reply = await response.json();
+        if (version !== chatVersion) return;
+        if (!response.ok) throw new Error(reply.error);
+        pending.remove();
+        const sources = reply.sources.map(s => {
+          const title = safe(s.judul);
+          return /^https?:[/][/]/i.test(s.url || "") ? `<li><a href="${safe(s.url)}">${title}</a></li>` : `<li>${title}</li>`;
+        }).join("");
+        const mapCode = reply.text.match(/\b(?:K[1-6]|FD[12])\b/)?.[0];
+        appendMessage("bot", reply.html + (sources ? `<details><summary>Lihat sumber</summary><ul>${sources}</ul></details>` : ""), null, mapCode);
+        history.push({role: "user", text: prompt}, {role: "bot", text: reply.text});
+        history = history.slice(-6);
+      } catch (error) {
+        if (version !== chatVersion) return;
+        pending.remove();
+        appendMessage("bot", safe(error.message || "Gagal menghubungi chatbot."));
+        chatInput.value = prompt;
+      } finally {
+        if (version === chatVersion) sending = false;
+      }
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendPrompt(chatInput.value);
+    });
+
+    document.querySelectorAll("[data-prompt]").forEach((el) => {
+      el.addEventListener("click", () => sendPrompt(el.dataset.prompt));
+    });
+
+    // Routes Grid in Fitur MJT
+    const routeGrid = document.getElementById("routeGrid");
+    const filterBtns = document.querySelectorAll("[data-filter-btn]");
+
+    function renderRoutes(filter = "all") {
+      filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filterBtn === filter));
+      routeGrid.innerHTML = "";
+      ROUTES.filter((r) => filter === "all" || r.type === filter).forEach((r) => {
+        const card = document.createElement("div");
+        card.className = "route-card";
+        card.innerHTML = `
+          <span class="route-chip" style="background:${r.color}">${r.code}</span>
+          <div class="route-meta-wrap">
+            <div class="route-name">${r.name}</div>
+            <div class="route-sub">${r.operator} · ${r.hours}</div>
+          </div>
+          <button class="route-pin-btn" title="Lihat ${r.code} di Peta Online" aria-label="Lihat ${r.code} di Peta Online">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+              <circle cx="12" cy="10" r="2.8"></circle>
+            </svg>
+          </button>
+        `;
+        card.querySelector(".route-meta-wrap").addEventListener("click", () => {
+          openInfo({
+            title: `${r.code} · ${r.name}`,
+            body: `<strong>Operator:</strong> ${r.operator}<br><strong>Jam operasional:</strong> ${r.hours}`,
+            note: r.note,
+            prompt: `Info rute dan jam operasional MJT ${r.code}`,
+            mapCode: r.code
+          });
+        });
+        card.querySelector(".route-pin-btn").addEventListener("click", () => openMap(r.code));
+        routeGrid.appendChild(card);
+      });
+    }
+    filterBtns.forEach((b) => b.addEventListener("click", () => renderRoutes(b.dataset.filterBtn)));
+    renderRoutes("all");
+
+    // Map Pop-up logic
+    const mapOverlay = document.getElementById("mapOverlay");
+    const mapRouteBar = document.getElementById("mapRouteBar");
+    const mapInfoTitle = document.getElementById("mapInfoTitle");
+    const mapInfoSub = document.getElementById("mapInfoSub");
+    const mapFrame = document.getElementById("mapFrame");
+    let currentMapCode = "ALL";
+
+    function buildMapChips() {
+      const chips = [{ code: "ALL", label: "Semua", color: "#0f1d36" }, ...ROUTES.map((r) => ({ code: r.code, label: r.code, color: r.color }))];
+      mapRouteBar.innerHTML = "";
+      chips.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.className = "map-chip";
+        btn.dataset.mapChip = c.code;
+        btn.innerHTML = c.code === "ALL" ? c.label : `<i style="background:${c.color}"></i>${c.label}`;
+        btn.addEventListener("click", () => focusMapRoute(c.code));
+        mapRouteBar.appendChild(btn);
+      });
+    }
+
+    function focusMapRoute(code) {
+      currentMapCode = code;
+      document.querySelectorAll("[data-map-chip]").forEach((ch) => {
+        ch.classList.toggle("active", ch.dataset.mapChip === code);
+      });
+      mapFrame.src = "/api/map?code=" + encodeURIComponent(code);
+      if (code === "ALL") {
+        mapInfoTitle.textContent = "Semua Rute Aktif (K1–K6 & FD1–FD2)";
+        mapInfoSub.textContent = "Ketuk chip atau garis warna untuk fokus ke satu koridor.";
+      } else {
+        const r = ROUTES.find((item) => item.code === code);
+        mapInfoTitle.textContent = `${r.code} · ${r.name}`;
+        mapInfoSub.textContent = `${r.operator} · ${r.hours}${r.note ? " · " + r.note : ""}`;
+      }
+    }
+
+    function openMap(code = "ALL") {
+      focusMapRoute(code);
+      mapOverlay.classList.add("open");
+    }
+
+    function closeMap() { mapOverlay.classList.remove("open"); }
+
+    buildMapChips();
+    document.querySelectorAll("[data-open-map]").forEach((btn) => {
+      btn.addEventListener("click", () => openMap(btn.dataset.openMap));
+    });
+    document.getElementById("mapClose").addEventListener("click", closeMap);
+    document.getElementById("mapCloseBottom").addEventListener("click", closeMap);
+    mapOverlay.addEventListener("click", (e) => { if (e.target === mapOverlay) closeMap(); });
+
+
+    document.getElementById("mapAskBtn").addEventListener("click", () => {
+      closeMap();
+      sendPrompt(currentMapCode === "ALL" ? "Koridor MJT apa saja yang aktif?" : `Info rute dan jam operasional MJT ${currentMapCode}`);
+    });
+
+    // Info modal
+    const infoOverlay = document.getElementById("infoOverlay");
+    const infoTitle = document.getElementById("infoTitle");
+    const infoBody = document.getElementById("infoBody");
+    const infoMapBtn = document.getElementById("infoMapBtn");
+    const infoAskBtn = document.getElementById("infoAskBtn");
+    let currentPrompt = null;
+    let currentInfoMap = "ALL";
+
+    function openInfo({ title, body, note, prompt, mapCode = "ALL" }) {
+      infoTitle.textContent = title;
+      infoBody.innerHTML = body + (note ? `<div class="info-note">${note}</div>` : "");
+      currentPrompt = prompt;
+      currentInfoMap = mapCode;
+      infoOverlay.classList.add("open");
+    }
+
+    function closeInfo() { infoOverlay.classList.remove("open"); }
+    document.getElementById("infoClose").addEventListener("click", closeInfo);
+    infoOverlay.addEventListener("click", (e) => { if (e.target === infoOverlay) closeInfo(); });
+    infoMapBtn.addEventListener("click", () => { closeInfo(); openMap(currentInfoMap); });
+    infoAskBtn.addEventListener("click", () => { closeInfo(); if (currentPrompt) sendPrompt(currentPrompt); });
+
+    document.querySelectorAll("[data-feature]").forEach((el) => {
+      el.addEventListener("click", async () => {
+        const key = el.dataset.feature;
+        const f = FEATURE_INFO[key];
+        openInfo({ title: f.title, body: "Memuat…", prompt: f.prompt });
+        try {
+          const response = await fetch("/api/features");
+          if (!response.ok) throw new Error();
+          const data = await response.json();
+          if (infoTitle.textContent !== f.title || !infoOverlay.classList.contains("open")) return;
+          if (key === "faq") {
+            infoBody.innerHTML = '<p class="feature-intro">Cari topik atau pilih pertanyaan untuk membaca jawaban resmi.</p><input class="feature-search" type="search" aria-label="Cari FAQ" placeholder="Cari tarif, pembayaran, atau aturan…">' + data.faq.map(item =>
+              `<details class="feature-entry"><summary>${safe(item.question)}</summary>${item.answer}</details>`).join("");
+            const search = infoBody.querySelector("input");
+            search.addEventListener("input", () => {
+              const query = search.value.trim().toLowerCase();
+              infoBody.querySelectorAll("details").forEach(entry => {
+                entry.hidden = !entry.textContent.toLowerCase().includes(query);
+              });
+            });
+          } else if (key === "offline") {
+            infoBody.innerHTML = '<p class="feature-intro">Pilih koridor dan arah perjalanan untuk melihat urutan halte.</p>' + ROUTES.filter(r => r.type === "koridor").map(r =>
+              `<details class="feature-entry"><summary><span class="feature-code" style="--route-color:${r.color}">${r.code}</span>${safe(r.name)}</summary>
+                ${data.offline.filter(route => route.code === r.code).map(route =>
+                  `<details class="feature-entry"><summary>Arah ${safe(route.direction)}</summary><ol>${route.stops.map(stop => `<li>${safe(stop)}</li>`).join("")}</ol></details>`).join("")}
+                <p><a href="/api/offline?code=${r.code}">Unduh kedua arah</a></p></details>`).join("");
+          } else {
+            infoBody.innerHTML = '<p class="feature-intro">Pilih gambar untuk melihat skema dalam ukuran penuh.</p><div class="route-gallery">' + ROUTES.filter(r => data.images.includes(r.code)).map(r =>
+              `<a href="/api/image?code=${r.code}" target="_blank" rel="noopener"><span class="feature-code" style="--route-color:${r.color}">${r.code}</span>${safe(r.name)}<img loading="lazy" alt="Skema ${r.code}" src="/api/image?code=${r.code}"></a>`).join("") + '</div>';
+          }
+        } catch {
+          if (infoTitle.textContent === f.title) infoBody.textContent = "Data belum bisa dimuat. Coba buka lagi.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

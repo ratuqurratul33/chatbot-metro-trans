@@ -1,7 +1,19 @@
 [theme]
-base = "dark"
-primaryColor = "#59d8ff"
-backgroundColor = "#071426"
-secondaryBackgroundColor = "#112945"
-textColor = "#edf6ff"
 font = "sans serif"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#076979"
+backgroundColor = "#f1f8fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#142b3b"
+borderColor = "#adc9d4"
+linkColor = "#056172"
+
+[theme.dark]
+primaryColor = "#75dece"
+backgroundColor = "#08151f"
+secondaryBackgroundColor = "#142a38"
+textColor = "#edf8fb"
+borderColor = "#345364"
+linkColor = "#93e6dc"

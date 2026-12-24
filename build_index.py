@@ -1,6 +1,6 @@
 """
 Bangun indeks FAISS dari knowledge base MJT.
-Jalankan SEKALI (dan ulangi setiap isi CSV di kb_mjt berubah):
+Jalankan SEKALI (dan ulangi setiap isi knowledge base atau FAQ berubah):
     python build_index.py
 """
 import rag
