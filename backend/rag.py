@@ -18,23 +18,22 @@ from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from .metro_trip import find_trip
+from .quota import count_gemini, count_groq
 
 BASE_DIR = Path(__file__).resolve().parents[1]
-load_dotenv(BASE_DIR / ".env")          # membaca GEMINI_API_KEY dari file .env
+load_dotenv(BASE_DIR / ".env")
 
 KB_DIR = BASE_DIR / "data" / "kb_mjt"
 FAQ_FILE = BASE_DIR / "data" / "faq_mjt_resmi.txt"
 INDEX_DIR = BASE_DIR / "data" / "faiss_mjt_db"
 EMBEDDING_MODEL = "models/gemini-embedding-001"
 CHAT_MODEL = os.getenv("GEMINI_MODEL", "models/gemini-3.5-flash-lite")
-TOP_K = 5            # jumlah potongan (chunk) konteks per pertanyaan
-MAX_HISTORY = 6      # jumlah pesan terakhir (user + AI) yang ikut dikirim ke Gemini
-BATCH_SIZE = 40      # jumlah chunk per panggilan embedding (hemat kuota)
+TOP_K = 5
+MAX_HISTORY = 6
+BATCH_SIZE = 40
 
 
-# ----------------------------------------------------------------------------
-# 1. MEMBACA KNOWLEDGE BASE
-# ----------------------------------------------------------------------------
+# 1. Membaca basis pengetahuan
 def read_csv(name):
     """Baca satu file CSV di kb_mjt menjadi list of dict (nilai sudah di-strip)."""
     with open(KB_DIR / name, encoding="utf-8-sig", newline="") as f:
@@ -71,7 +70,7 @@ def _nama_sumber(teks):
 def _doc(text, file, row_id, row, kategori):
     """Bungkus teks + metadata menjadi satu Document. Kolom yang tidak ada diberi nilai bawaan."""
     text = _nama_sumber(text)
-    status_aktif = row.get("status_aktif") or "ya"      # faq.csv & halte_kunci.csv tidak punya kolom ini
+    status_aktif = row.get("status_aktif") or "ya"
     if status_aktif == "rencana":
         text = "RENCANA (BELUM BEROPERASI): " + text
     metadata = {
@@ -114,7 +113,7 @@ def build_documents():
     """Ubah 9 file CSV inti menjadi daftar Document (satu baris = satu chunk, kecuali halte dan rencana)."""
     docs = []
 
-    # --- file bertopik + isi: identitas, aturan, feeder -------------------------
+    # File bertopik + isi: identitas, aturan, feeder
     for file in ("identitas_layanan.csv", "aturan_layanan.csv", "feeder.csv"):
         for r in read_csv(file):
             if _lewati(r):
@@ -122,7 +121,7 @@ def build_documents():
             topik = r["topik"].replace("_", " ")
             docs.append(_doc(f"{topik}: {r['isi']}", file, r["id"], r, topik))
 
-    # --- pembayaran --------------------------------------------------------------
+    # Pembayaran
     for r in read_csv("pembayaran.csv"):
         if _lewati(r):
             continue
@@ -131,7 +130,7 @@ def build_documents():
             teks += f" Berlaku mulai {r['berlaku_mulai']}."
         docs.append(_doc(teks, "pembayaran.csv", r["id"], r, "pembayaran"))
 
-    # --- tarif -------------------------------------------------------------------
+    # Tarif
     for r in read_csv("tarif.csv"):
         if _lewati(r):
             continue
@@ -140,7 +139,7 @@ def build_documents():
             teks += f" Berlaku mulai {r['berlaku_mulai']}."
         docs.append(_doc(teks, "tarif.csv", r["id"], r, "tarif"))
 
-    # --- FAQ (retrieval utama, bahasa sehari-hari) --------------------------------
+    # FAQ (retrieval utama, bahasa sehari-hari)
     for r in read_csv("faq.csv"):
         docs.append(_doc(f"Pertanyaan: {r['pertanyaan']}\nJawaban: {r['jawaban']}",
                          "faq.csv", r["id"], r, r["kategori"]))
@@ -153,7 +152,7 @@ def build_documents():
         docs.append(_doc(f"Pertanyaan: {question}\nJawaban: {answer}",
                          FAQ_FILE.name, number, metadata, "faq_resmi"))
 
-    # --- koridor dan feeder ---------------------------------------------------------
+    # Koridor dan feeder
     nama_koridor = {}
     for r in read_csv("koridor.csv"):
         nama_koridor[r["kode"]] = r["nama_rute"]
@@ -176,7 +175,7 @@ def build_documents():
             bagian.append(f"Porsi penumpang: {r['porsi_penumpang_persen']}%.")
         docs.append(_doc(" ".join(bagian), "koridor.csv", r["kode"], r, "koridor"))
 
-    # --- halte kunci: digabung per koridor + sumber (satu baris halte terlalu kecil) -----
+    # Gabungkan halte berdasarkan koridor dan sumber.
     kelompok = {}
     for r in read_csv("halte_kunci.csv"):
         kelompok.setdefault((r["kode_koridor"], r["id_sumber"]), []).append(r)
@@ -187,7 +186,7 @@ def build_documents():
                 "Ini halte kunci, bukan daftar lengkap, dan bukan urutan resmi per arah.")
         docs.append(_doc(teks, "halte_kunci.csv", f"{kode}-{id_sumber}", baris[0], "halte"))
 
-    # --- rencana ekspansi: digabung jadi satu chunk, baris 'daftar lama' dibuang -----------
+    # Gabungkan rute yang masih direncanakan.
     rencana = [r for r in read_csv("rencana_ekspansi.csv")
                if r["status"] == "rencana_belum_beroperasi" and not _lewati(r)]
     if rencana:
@@ -198,17 +197,53 @@ def build_documents():
     return docs
 
 
-# ----------------------------------------------------------------------------
-# 2. EMBEDDING, INDEKS, DAN LLM
-# ----------------------------------------------------------------------------
+# 2. Embedding, indeks, dan LLM
 def get_embeddings():
     from langchain_google_genai import GoogleGenerativeAIEmbeddings
-    return GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL)
+    return GoogleGenerativeAIEmbeddings(
+        model=EMBEDDING_MODEL,
+        client_args={"event_hooks": {"request": [count_gemini]}},
+    )
 
 
-def get_llm():
+def default_provider():
+    provider = os.getenv("LLM_PROVIDER", "auto").strip().lower()
+    if provider == "auto":
+        return "groq" if os.getenv("GROQ_API_KEY") else "gemini"
+    return provider
+
+
+def model_options():
+    return {
+        "gemini": {"label": "Gemini", "model": CHAT_MODEL.removeprefix("models/"),
+                   "available": bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))},
+        "groq": {"label": "Groq", "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
+                 "available": bool(os.getenv("GROQ_API_KEY"))},
+    }
+
+
+def get_llm(provider=None):
+    provider = provider or default_provider()
+    if provider == "groq":
+        import httpx
+        from langchain_groq import ChatGroq
+
+        return ChatGroq(
+            model=model_options()["groq"]["model"],
+            max_tokens=512,
+            max_retries=0,
+            http_client=httpx.Client(event_hooks={"request": [count_groq]}),
+        )
+    if provider != "gemini":
+        raise ValueError("LLM_PROVIDER harus auto, groq, atau gemini.")
+
     from langchain_google_genai import ChatGoogleGenerativeAI
-    return ChatGoogleGenerativeAI(model=CHAT_MODEL, temperature=0.2)   # rendah = jawaban lebih faktual
+    return ChatGoogleGenerativeAI(
+        model=CHAT_MODEL,
+        max_output_tokens=512,
+        max_retries=1,
+        client_args={"event_hooks": {"request": [count_gemini]}},
+    )
 
 
 def build_index(embeddings=None, docs=None, index_dir=INDEX_DIR, pause=1.0):
@@ -230,13 +265,11 @@ def build_index(embeddings=None, docs=None, index_dir=INDEX_DIR, pause=1.0):
 
 def load_index(embeddings, index_dir=INDEX_DIR):
     from langchain_community.vectorstores import FAISS
-    # allow_dangerous_deserialization aman di sini karena indeks dibuat sendiri (build_index.py)
+    # Muat hanya indeks FAISS yang dibuat oleh proyek ini.
     return FAISS.load_local(str(index_dir), embeddings, allow_dangerous_deserialization=True)
 
 
-# ----------------------------------------------------------------------------
-# 3. PROMPT
-# ----------------------------------------------------------------------------
+# 3. Prompt
 SYSTEM_PROMPT = """Kamu adalah "Tanya MJT", asisten informasi layanan Metro Jabar Trans (MJT) di Bandung Raya.
 
 PERAN DAN GAYA
@@ -299,16 +332,14 @@ def build_messages(history, question, context):
     """
     sistem = history[0]
     sisa = [m for m in history[1:] if isinstance(m, (HumanMessage, AIMessage))][-MAX_HISTORY:]
-    while sisa and not isinstance(sisa[0], HumanMessage):     # Gemini butuh giliran pertama dari user
+    while sisa and not isinstance(sisa[0], HumanMessage):  # Gemini mengharuskan pesan pengguna berada di awal riwayat.
         sisa = sisa[1:]
     pesan_akhir = HumanMessage(USER_TEMPLATE.format(context=context, question=question))
     return [sistem, *sisa, pesan_akhir]
 
 
-# ----------------------------------------------------------------------------
-# 4. GUARDRAIL DAN ALUR UTAMA
-# ----------------------------------------------------------------------------
-# Pertanyaan data langsung dijawab tanpa memanggil LLM (hemat kuota dan pasti konsisten).
+# 4. Guardrail dan alur utama
+# Jawab pertanyaan data langsung tanpa memanggil LLM.
 DYNAMIC_PATTERNS = [
     r"\b(sekarang|saat ini|barusan)\b.*\b(di ?mana|posisi)\b",
     r"\b(di ?mana|posisi)\b.*\b(sekarang|saat ini)\b",
@@ -357,6 +388,6 @@ def ask(llm, vector_db, history, question):
     if trip:
         return trip
     docs = vector_db.similarity_search(make_search_query(history, question), k=TOP_K)
-    messages = build_messages(history, question, format_context(docs))
+    messages = build_messages(history, question, format_context(docs)[:8500])
     response = llm.invoke(messages)
     return response.text, source_list(docs)
