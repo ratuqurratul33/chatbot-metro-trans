@@ -3,10 +3,16 @@ Tanya MJT - Asisten informasi Metro Jabar Trans Bandung Raya
 Dikembangkan dari kerangka dasar Multazam (Streamlit + LangChain + Gemini) dengan tambahan RAG.
 Cara jalankan : streamlit run legacy/streamlit/project_app.py
 """
+import sys
 from pathlib import Path
 
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
+# Streamlit adds the entry point's directory to sys.path. The backend lives at the repo root.
+project_root = str(Path(__file__).resolve().parents[2])
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
 
 from backend import rag
 from metro_tools import render_passenger_tools
