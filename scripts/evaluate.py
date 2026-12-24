@@ -31,7 +31,7 @@ def jalankan():
         w.writeheader()
         for n, r in enumerate(soal, 1):
             print(f"[{n}/{len(soal)}] {r['id']}: {r['pertanyaan']}")
-            history = [SystemMessage(content=sistem)]           # tiap soal mulai dari percakapan kosong
+            history = [SystemMessage(content=sistem)]
             try:
                 jawaban, sumber = rag.ask(llm, vector_db, history, r["pertanyaan"])
             except Exception as err:
@@ -41,7 +41,7 @@ def jalankan():
                         "jawaban_acuan": r["jawaban_acuan"], "jawaban_chatbot": jawaban,
                         "sumber_dipakai": "; ".join(s["id_sumber"] for s in sumber),
                         "benar": "", "catatan": ""})
-            time.sleep(5)                                       # jaga batas kuota API gratis
+            time.sleep(5)  # Jeda untuk batas kuota API.
     print(f"\nSelesai. Buka {HASIL}, bandingkan jawaban_chatbot dengan jawaban_acuan, "
           "lalu isi kolom 'benar' dengan 1 atau 0. Setelah itu jalankan: python -m scripts.evaluate --skor")
 
