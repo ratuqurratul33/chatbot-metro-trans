@@ -23,8 +23,7 @@ def tulis(nama, header, rows):
             w.writerow(r)
 
 
-# ---------------------------------------------------------------- sumber
-# (id, judul, penerbit, jenis, tanggal_terbit, url, cara_akses, catatan)
+# Sumber
 sumber = [
     ("S01", "Bey Machmudin luncurkan rebranding BRT jadi Metro Jabar Trans", "Pemprov Jabar (jabarprov.go.id)", "resmi", "2025-01-01",
      "https://jabarprov.go.id/en/berita/bey-machmudin-luncurkan-rebranding-brt-jadi-metro-jabar-trans-komitmen-pemdaprov-jabar-17004", "dibaca_penuh",
@@ -107,7 +106,7 @@ tulis("sumber.csv",
        for a, b, c, d, e, f, g, h in sumber])
 SUMBER_IDS = {s[0] for s in sumber}
 
-# ---------------------------------------------------------------- identitas
+# Identitas
 H_ID = ["id", "topik", "isi", "tanggal_sumber", "id_sumber", "status_verifikasi", "status_aktif", "catatan"]
 identitas = [
     ("ID01", "apa_itu_mjt",
@@ -170,7 +169,7 @@ identitas = [
 ]
 tulis("identitas_layanan.csv", H_ID, identitas)
 
-# ---------------------------------------------------------------- koridor
+# Koridor
 H_K = ["kode", "jenis", "nama_rute", "titik_ujung_alternatif", "jam_operasional_resmi_s02", "jam_operasional_pembanding", "operator",
        "panjang_km_laporan_apr2026", "bus_laporan_apr2026", "halte_laporan_apr2026",
        "panjang_km_s08", "bus_s08", "halte_s08", "porsi_penumpang_persen",
@@ -212,7 +211,7 @@ koridor = [
 ]
 tulis("koridor.csv", H_K, koridor)
 
-# ---------------------------------------------------------------- halte kunci
+# Halte kunci
 halte_src = {
     "K1": [
         ("Terminal Leuwipanjang", "S09"), ("Hotel Grand Pasundan", "S09"), ("Bumi Kopo Kencana", "S09"), ("Mall Festival Citylink", "S09"),
@@ -225,7 +224,7 @@ halte_src = {
                                 "Simpang By Pass Soekarno-Hatta", "SPBU Moh. Toha", "Cileunyi", "IPDN", "UNPAD Jatinangor", "Jatinangor Town Square"]],
     "K6": [(n, "S09") for n in ["RS Immanuel", "PT INTI", "Griya Bandung Asri Majalaya"]],
 }
-# Urutan 17 titik K1 dari S20 (sirkuit: mulai dan berakhir di terminal)
+# Sirkuit K1 dimulai dan berakhir di terminal.
 k1_urut = ["Terminal Leuwipanjang", "Hotel Grand Pasundan", "Bumi Kopo Kencana", "Mall Festival Citylink", "Simpang Pasir Koja 1", "Hotel Soreang A",
            "Mall Pelayanan Publik", "Plaza Pemkab Bandung", "Simpang Desa Soreang", "Pasar Ikan Modern", "RSUD Otto Iskandar Dinata", "Samsat Soreang",
            "Geo Dipa Energi", "Sumbersari Junction", "Pasar Caringin", "Leuwi Panjang Soekarno Hatta", "Terminal Leuwipanjang"]
@@ -243,7 +242,7 @@ for i, nama in enumerate(k1_urut, 1):
     n += 1
 tulis("halte_kunci.csv", H_HK, halte_rows)
 
-# ---------------------------------------------------------------- tarif & pembayaran
+# Tarif & pembayaran
 H_T = ["id", "kategori", "tarif_rp", "syarat", "berlaku_mulai", "berlaku_sampai", "tanggal_sumber", "id_sumber", "status_verifikasi", "status_aktif", "catatan"]
 tarif = [
     ("T01", "umum", "4900", "Tarif flat per perjalanan satu arah di koridor utama. Tarif feeder belum terkonfirmasi.", "", "", "2026-05-30",
@@ -277,7 +276,7 @@ bayar = [
 ]
 tulis("pembayaran.csv", H_P, bayar)
 
-# ---------------------------------------------------------------- aturan
+# Aturan
 H_A = ["id", "topik", "isi", "tanggal_sumber", "id_sumber", "status_verifikasi", "status_aktif", "catatan"]
 aturan = [
     ("A01", "transfer_120_menit",
@@ -305,7 +304,7 @@ aturan = [
 ]
 tulis("aturan_layanan.csv", H_A, aturan)
 
-# ---------------------------------------------------------------- feeder
+# Feeder
 H_F = ["id", "topik", "isi", "tanggal_sumber", "id_sumber", "status_verifikasi", "status_aktif", "catatan"]
 feeder = [
     ("F01", "daftar_feeder", "Ada 2 feeder: FD-1 (Simpang Soetta Kiaracondong - Pasar Baru ABC) dan FD-2 (Simpang Cicadas Kiaracondong - Plaza Telkom Rajawali).",
@@ -318,7 +317,7 @@ feeder = [
 ]
 tulis("feeder.csv", H_F, feeder)
 
-# ---------------------------------------------------------------- rencana ekspansi
+# Rencana ekspansi
 H_R = ["kode_rencana", "rute", "status", "id_sumber", "status_verifikasi", "catatan"]
 brt18 = [
     ("BRT01", "Cibiru - Kalapa"), ("BRT02", "Lembang - Taman Tegallega"), ("BRT03", "Leuwipanjang - Dipatiukur-Dago"),
@@ -343,7 +342,7 @@ rencana += [(k, r, "daftar_lama_tidak_dipakai", "S08", "usang",
             for k, r in lama]
 tulis("rencana_ekspansi.csv", H_R, rencana)
 
-# ---------------------------------------------------------------- faq
+# FAQ
 H_FAQ = ["id", "kategori", "pertanyaan", "jawaban", "id_sumber", "status_verifikasi", "tanggal_sumber"]
 faq = [
     ("Q01", "identitas", "Apa itu Metro Jabar Trans?",
@@ -413,7 +412,7 @@ faq = [
 ]
 tulis("faq.csv", H_FAQ, faq)
 
-# ---------------------------------------------------------------- di luar cakupan
+# Di luar cakupan
 H_O = ["id", "jenis", "contoh_pertanyaan", "respons_yang_disarankan", "kanal_rujukan"]
 oos = [
     ("O01", "data_langsung", "Bus MJT sekarang ada di mana? / Kapan bus sampai?",
@@ -435,7 +434,7 @@ oos = [
 ]
 tulis("di_luar_cakupan.csv", H_O, oos)
 
-# ---------------------------------------------------------------- celah data dan konflik
+# Celah data dan konflik
 H_C = ["id", "jenis", "deskripsi", "dampak_ke_chatbot", "cara_menutup", "prioritas", "status_terkini"]
 celah = [
     ("C01", "celah", "Daftar halte lengkap per koridor dan per arah belum ada. K1 punya urutan 17 titik dari S20 (belum diverifikasi); K2-K6 hanya halte kunci dari S09.",
@@ -459,7 +458,7 @@ celah = [
 ]
 tulis("celah_data_dan_konflik.csv", H_C, celah)
 
-# ---------------------------------------------------------------- uji
+# Uji
 H_U = ["id", "kategori", "pertanyaan", "jawaban_acuan", "id_sumber", "harus_menolak_atau_mengarahkan"]
 uji = [
     ("U01", "identitas", "MJT itu apa sih?", "Layanan bus transit milik Pemprov Jabar di Bandung Raya (BRT Bandung Raya).", "S01;S08", "tidak"),
@@ -488,7 +487,7 @@ uji = [
 ]
 tulis("uji_pertanyaan.csv", H_U, uji)
 
-# ---------------------------------------------------------------- validasi referensi sumber
+# Validasi referensi sumber
 for p in glob.glob(os.path.join(OUT, "*.csv")):
     if p.endswith("sumber.csv"):
         continue
