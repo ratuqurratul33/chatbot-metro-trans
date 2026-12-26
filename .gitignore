@@ -19,3 +19,9 @@ __pycache__/
 # Build frontend
 frontend/node_modules/
 frontend/dist/
+
+# Cloudflare Worker generated files
+cloudflare_worker/.venv-workers/
+cloudflare_worker/.wrangler/
+cloudflare_worker/python_modules/
+cloudflare_worker/public/

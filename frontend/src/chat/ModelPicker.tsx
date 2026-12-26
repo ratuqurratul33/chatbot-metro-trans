@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react'
 import type { Provider, Quota } from '../api'
 
+const modelNames: Record<string, string> = {
+  'gemini-3.5-flash-lite': 'Google Gemini 3.5 Flash-Lite',
+  'openai/gpt-oss-20b': 'OpenAI GPT-OSS 20B',
+}
+
 type Props = { quota: Quota | null; provider: Provider | null; onSelect: (provider: Provider) => void }
 
 export function ModelPicker({ quota, provider, onSelect }: Props) {
@@ -41,12 +46,16 @@ export function ModelPicker({ quota, provider, onSelect }: Props) {
                   close()
                 }} />
               <span>{model.label} · {quota.remaining[model.label]}/{quota.limit}
-                <small>{model.available ? model.model : 'Belum dikonfigurasi'}</small>
+                <small>{modelNames[model.model] ?? model.model}</small>
+                {model.model && modelNames[model.model] && <small>{model.model}</small>}
+                {!model.available && <small>Belum dikonfigurasi</small>}
               </span>
             </label>
           )
         }) : <p>Informasi model belum tersedia.</p>}
-        <p>Kuota direset pukul 00.00 WIB. Pencarian RAG juga memakai kuota Gemini untuk embedding.</p>
+        <p>Kuota direset pukul 00.00 WIB. {quota?.retrieval === 'bm25'
+          ? 'Pencarian informasi dan rute lokal tidak memakai kuota model.'
+          : 'Pencarian RAG juga memakai kuota Gemini untuk embedding.'}</p>
       </div>
     </details>
   )

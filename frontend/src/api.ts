@@ -5,6 +5,7 @@ export type Source = { judul: string; url?: string }
 export type Answer = { text: string; html: string; sources: Source[] }
 export type Turn = { role: 'user' | 'bot'; text: string }
 export type Quota = {
+  retrieval?: 'bm25'
   limit: number
   remaining: Record<string, number>
   defaultProvider: Provider
