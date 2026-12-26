@@ -83,7 +83,7 @@ export function App() {
       <FeatureHub active={mode === 'fitur'} onRoute={setInfo} />
     </main>
     <footer className="app-credits">
-      <a href="https://wa.me/6282121211800">WhatsApp CS Metro Jabar Trans</a>
+      <a href="https://wa.me/6282121211800" aria-label="WhatsApp CS Metro Jabar Trans">WhatsApp CS</a>
       <span>Dibuat oleh <a href="https://github.com/ratuquratul33">ratuquratul33</a> dan <a href="https://github.com/yuliaaln">yuliaaln</a></span>
     </footer>
     {info && <InfoDialog content={info} data={data} loading={loading} onClose={() => setInfo(null)}

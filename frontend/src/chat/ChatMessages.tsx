@@ -1,6 +1,15 @@
 import DOMPurify from 'dompurify'
+import { marked } from 'marked'
 import { useEffect, useRef } from 'react'
 import type { Message } from './useConversation'
+
+function renderAnswer(text: string) {
+  const markdown = text.replace(/\]\s+\((?=https?:\/\/)/gi, '](')
+  return DOMPurify.sanitize(marked.parse(markdown, { async: false }), {
+    ALLOWED_TAGS: ['p', 'br', 'ol', 'ul', 'li', 'strong', 'em', 'a', 'code', 'pre', 'blockquote'],
+    ALLOWED_ATTR: ['href', 'start', 'title'],
+  })
+}
 
 export function ChatMessages({ messages }: { messages: Message[] }) {
   const list = useRef<HTMLDivElement>(null)
@@ -21,7 +30,7 @@ export function ChatMessages({ messages }: { messages: Message[] }) {
               </svg>
             </div>}
             <div className="msg-bubble">
-              {answer ? <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(answer.html) }} /> : text}
+              {answer ? <div dangerouslySetInnerHTML={{ __html: renderAnswer(answer.text) }} /> : text}
               {answer?.sources.length ? <details><summary>Lihat sumber</summary><ul>
                 {answer.sources.map((source, index) => <li key={index}>
                   {source.url && /^https?:\/\//i.test(source.url) ? <a href={source.url}>{source.judul}</a> : source.judul}

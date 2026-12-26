@@ -92,8 +92,6 @@ export function ChatView({ active, hasMessages, greeting, messages, modelPicker,
             </button>
           </div>
         </form>
-
-        <p className="footnote">Peta Online tersedia di Chat dan Fitur MJT.</p>
       </div>
     </section>
   )

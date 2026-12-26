@@ -424,3 +424,6 @@
     }
 
     /* Tampilan fitur */
+
+.msg-bubble :is(p, ol, ul) + :is(p, ol, ul),
+.msg-bubble li + li { margin-top: .65rem; }
