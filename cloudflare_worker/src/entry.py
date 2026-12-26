@@ -39,6 +39,13 @@ def render_html(text):
     return MARKDOWN.render(text)
 
 
+def normalize_generated_answer(text):
+    text = re.sub(r"\[([^\]\n]+)\]\s*\(https?://[^)\s]+\)", r"\1", text)
+    text = re.sub(r"<?https?://[^\s<>]+>?", "", text)
+    text = re.sub(r"(?m)^ {0,3}#{1,6}[ \t]+", "", text)
+    return text.replace("**", "").replace("__", "").strip()
+
+
 def tokenize(text):
     return re.findall(r"[a-z0-9]+", text.casefold())
 
@@ -299,7 +306,7 @@ class Default(WorkerEntrypoint):
                 if not await self.quota_counter().count(provider, True):
                     return response_json({"error": "Kuota model ini habis. Kuota kembali pukul 00.00 WIB."}, 429)
                 generate = self.gemini_answer if provider == "gemini" else self.groq_answer
-                answer = await generate(data, history, question, context)
+                answer = normalize_generated_answer(await generate(data, history, question, context))
                 return response_json({"text": answer, "html": render_html(answer),
                                       "sources": self.selected_sources(chosen, data["sources"])})
             except Exception as error:
